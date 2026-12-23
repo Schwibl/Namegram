@@ -40,24 +40,28 @@ export function resizeCanvas(): void {
 }
 
 export function spawnSparks(x: number, y: number, color: string, count = 14): void {
+  spawnBurst(x, y, [color, "#F6F3EA"], count);
+}
+
+export function spawnBurst(x: number, y: number, colors: string[], count = 24): void {
   if (prefersReducedMotion()) return;
   for (let i = 0; i < count; i += 1) {
     const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-    const speed = 160 + Math.random() * 220;
+    const speed = 180 + Math.random() * 280;
     particles.push({
-      kind: "spark",
+      kind: i % 5 === 0 ? "diamond" : "spark",
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed - 40,
       r: 2.5 + Math.random() * 2.5,
-      w: 0,
-      h: 0,
-      color: i % 4 === 0 ? "#F6F3EA" : color,
+      w: 6,
+      h: 9,
+      color: colors[i % colors.length] ?? "#F6F3EA",
       life: 0,
-      maxLife: 0.32 + Math.random() * 0.2,
-      rot: 0,
-      vr: 0,
+      maxLife: 0.38 + Math.random() * 0.28,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 10,
       flutter: 0,
     });
   }

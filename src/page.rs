@@ -16,6 +16,7 @@ pub struct PageReq<'a> {
     pub browse: bool,
     pub valid: bool,
     pub lang: Lang,
+    pub seed: u64,
 }
 
 pub fn page(req: PageReq<'_>) -> WordGroup {
@@ -33,6 +34,7 @@ pub fn page(req: PageReq<'_>) -> WordGroup {
             browse: req.browse,
             lang: req.lang,
             prefer_slot: req.slot,
+            seed: req.seed,
         },
     );
     if !req.pos.is_empty() && req.pos != req.want {
@@ -76,6 +78,15 @@ pub fn empty_queries() -> crate::lookup::GroupQueries<'static> {
 
 pub fn empty_pages() -> crate::lookup::GroupPages {
     crate::lookup::GroupPages {
+        nouns: 0,
+        verbs: 0,
+        adjectives: 0,
+        prepositions: 0,
+    }
+}
+
+pub fn empty_seeds() -> crate::lookup::GroupSeeds {
+    crate::lookup::GroupSeeds {
         nouns: 0,
         verbs: 0,
         adjectives: 0,

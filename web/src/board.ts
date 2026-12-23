@@ -16,8 +16,8 @@ export function groupKey(cat: BoardCat): keyof WordsResponse["groups"] {
 }
 
 export function mergeGroup(current: WordGroup, next: WordGroup): WordGroup {
-  const seen = new Set(current.items.map((item) => item.text));
-  const items = current.items.concat(next.items.filter((item) => !seen.has(item.text)));
+  const seen = new Set(current.items.map((item) => `${item.text}::${item.lemma}`));
+  const items = current.items.concat(next.items.filter((item) => !seen.has(`${item.text}::${item.lemma}`)));
   return { ...next, items, offset: 0 };
 }
 

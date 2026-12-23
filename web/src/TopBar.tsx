@@ -10,6 +10,8 @@ export function TopBar(props: {
   tick: number;
   onLang: (lang: Lang) => void;
   onName: (name: string) => void;
+  onNameBlur: () => void;
+  nameInputId: string;
 }) {
   return (
     <header className="topbar">
@@ -22,16 +24,17 @@ export function TopBar(props: {
           <div className="brand__sub">{props.copy.subtitle}</div>
         </div>
       </div>
-      <label className="name-box" htmlFor="name-input">
+      <label className="name-box" htmlFor={props.nameInputId}>
         <span className="name-box__label">{props.copy.nameLabel}</span>
         <input
-          id="name-input"
+          id={props.nameInputId}
           className="name-box__input"
           value={props.name}
           placeholder={props.copy.namePlaceholder}
           autoComplete="off"
           spellCheck={false}
           onChange={(event) => props.onName(event.target.value)}
+          onBlur={props.onNameBlur}
         />
       </label>
       <div className="meta">

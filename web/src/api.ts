@@ -29,6 +29,7 @@ export function fetchWords(input: {
   limit: number;
   pos?: BoardCat;
   offsets?: Partial<Record<BoardCat, number>>;
+  seeds?: Partial<Record<BoardCat, number>>;
   target?: MorphTarget;
   signal?: AbortSignal;
 }): Promise<WordsResponse> {
@@ -49,6 +50,10 @@ export function fetchWords(input: {
       offsetAdjectives: input.offsets?.adj ?? 0,
       offsetPrepositions: input.offsets?.prep ?? 0,
       pos: input.pos ?? "",
+      seedNouns: input.seeds?.noun ?? 0,
+      seedVerbs: input.seeds?.verb ?? 0,
+      seedAdjectives: input.seeds?.adj ?? 0,
+      seedPrepositions: input.seeds?.prep ?? 0,
       target: input.target,
     },
     input.signal,

@@ -55,7 +55,7 @@ def build_en(cache):
             seen.add(lemma)
             forms = {
                 slot: form
-                for slot, form in en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc).items()
+                for slot, form in en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc, freq).items()
                 if en_ok(form) or form == lemma
             }
             forms[0] = lemma

@@ -44,6 +44,14 @@ pub struct WordsBody {
     #[serde(default)]
     pub q: String,
     #[serde(default)]
+    pub seed_nouns: u64,
+    #[serde(default)]
+    pub seed_verbs: u64,
+    #[serde(default)]
+    pub seed_adjectives: u64,
+    #[serde(default)]
+    pub seed_prepositions: u64,
+    #[serde(default)]
     pub target: Option<MorphTarget>,
 }
 

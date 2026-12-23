@@ -13,6 +13,7 @@ pub mod lookup;
 pub mod morph;
 pub mod normalize;
 pub mod page;
+pub mod shuffle;
 pub mod target;
 pub mod validate;
 pub mod words;

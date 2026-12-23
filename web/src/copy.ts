@@ -6,6 +6,11 @@ export type Copy = {
   subtitle: string;
   nameLabel: string;
   namePlaceholder: string;
+  namePrompt: string;
+  gateTitle: string;
+  gateStart: string;
+  gateBrowse: string;
+  langGroup: string;
   sentencePlaceholder: string;
   nouns: string;
   verbs: string;
@@ -24,6 +29,13 @@ export type Copy = {
   loadMore: string;
   retry: string;
   loading: string;
+  shuffleNouns: string;
+  shuffleVerbs: string;
+  shuffleAdj: string;
+  shufflePrep: string;
+  shuffleAll: string;
+  shuffleShort: string;
+  shuffled: string;
   remaining: string;
   speed: string;
   left: (n: number) => string;
@@ -51,7 +63,12 @@ const EN: Copy = {
   title: "Namegram",
   subtitle: "Anagram arcade",
   nameLabel: "Name",
-  namePlaceholder: "Ruslan Ershov",
+  namePlaceholder: "Enter a name",
+  namePrompt: "Enter your full name, ex: ",
+  gateTitle: "Enter your name",
+  gateStart: "Start",
+  gateBrowse: "Browse dictionary",
+  langGroup: "Language",
   sentencePlaceholder: "Tap a chip or type",
   nouns: "Nouns",
   verbs: "Verbs",
@@ -70,6 +87,13 @@ const EN: Copy = {
   loadMore: "Load more",
   retry: "Retry",
   loading: "Loading",
+  shuffleNouns: "Shuffle nouns",
+  shuffleVerbs: "Shuffle verbs",
+  shuffleAdj: "Shuffle adjectives",
+  shufflePrep: "Shuffle prepositions",
+  shuffleAll: "Shuffle all categories",
+  shuffleShort: "Shuffle",
+  shuffled: "Words shuffled.",
   remaining: "Remaining letters",
   speed: "Rust lookup",
   left: (n) => `${n} left`,
@@ -97,7 +121,12 @@ const RU: Copy = {
   title: "Namegram",
   subtitle: "Аркада анаграмм",
   nameLabel: "Имя",
-  namePlaceholder: "Руслан Ершов",
+  namePlaceholder: "Введите имя",
+  namePrompt: "Введи полное имя, напр.: ",
+  gateTitle: "Введи имя",
+  gateStart: "Начать",
+  gateBrowse: "Смотреть словарь",
+  langGroup: "Язык",
   sentencePlaceholder: "Нажми слово или печатай",
   nouns: "Существительные",
   verbs: "Глаголы",
@@ -116,6 +145,13 @@ const RU: Copy = {
   loadMore: "Ещё слова",
   retry: "Повтор",
   loading: "Загрузка",
+  shuffleNouns: "Перемешать существительные",
+  shuffleVerbs: "Перемешать глаголы",
+  shuffleAdj: "Перемешать прилагательные",
+  shufflePrep: "Перемешать предлоги",
+  shuffleAll: "Перемешать все категории",
+  shuffleShort: "Микс",
+  shuffled: "Слова перемешаны.",
   remaining: "Осталось букв",
   speed: "Поиск Rust",
   left: (n) => `Осталось: ${n}`,
@@ -141,6 +177,13 @@ const RU: Copy = {
 
 export function copyFor(lang: Lang): Copy {
   return lang === "ru" ? RU : EN;
+}
+
+export function shuffleLabel(copy: Copy, cat: BoardCat): string {
+  if (cat === "noun") return copy.shuffleNouns;
+  if (cat === "verb") return copy.shuffleVerbs;
+  if (cat === "adj") return copy.shuffleAdj;
+  return copy.shufflePrep;
 }
 
 export function filterPlaceholder(copy: Copy, cat: BoardCat): string {

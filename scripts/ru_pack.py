@@ -80,12 +80,39 @@ def first_form(value):
     return word if ru_ok(word) else ""
 
 
+RU_JUNK = {
+    "графтк",
+    "пя",
+    "па",
+    "постоялеца",
+    "обломока",
+    "двоек",
+    "забрал",
+    "неподходящый",
+    "неподходящого",
+    "кинжный",
+    "ое",
+}
+
+
+def ru_form_ok(word, lemma, slot):
+    if not word or word in RU_JUNK:
+        return False
+    if len(lemma) >= 5 and len(word) < 3:
+        return False
+    if slot == 0 and word != lemma:
+        return False
+    if "щы" in word or "щю" in word or "жы" in word or "шы" in word:
+        return False
+    return True
+
+
 def ru_paradigm(kind, row, lemma):
     forms = {0: lemma}
     slots = NOUN_SLOTS if kind == "nouns" else VERB_SLOTS if kind == "verbs" else ADJ_SLOTS
     for col, slot in slots.items():
         word = first_form(row.get(col, ""))
-        if word:
+        if ru_form_ok(word, lemma, slot):
             forms[slot] = word
     gender = {"m": 1, "f": 2, "n": 3}.get((row.get("gender") or "").strip(), 0)
     return forms, gender

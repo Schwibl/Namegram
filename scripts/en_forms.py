@@ -51,18 +51,39 @@ def compare_forms(word):
     return word + "er", word + "est"
 
 
-def en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc):
+def attested(form, lemma, freq, allowed):
+    return bool(form) and form != lemma and (form in freq or form in allowed)
+
+
+def en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc, freq):
     forms = {0: lemma}
     if pos == "noun":
-        forms[1] = pluralize(lemma, noun_exc.get(lemma, []))
+        allowed = set(noun_exc.get(lemma, []))
+        plural = pluralize(lemma, noun_exc.get(lemma, []))
+        if attested(plural, lemma, freq, allowed):
+            forms[1] = plural
     elif pos == "verb":
         irreg = verb_exc.get(lemma, [])
-        forms[1] = past_form(lemma, [f for f in irreg if not f.endswith("ing") and not f.endswith("s")])
-        forms[2] = ing_form(lemma, irreg)
-        forms[3] = third_form(lemma, irreg)
+        allowed = set(irreg)
+        past = past_form(lemma, [f for f in irreg if not f.endswith("ing") and not f.endswith("s")])
+        ing = ing_form(lemma, irreg)
+        third = third_form(lemma, irreg)
+        if attested(past, lemma, freq, allowed):
+            forms[1] = past
+        if attested(ing, lemma, freq, allowed):
+            forms[2] = ing
+        if attested(third, lemma, freq, allowed):
+            forms[3] = third
     else:
         irreg = adj_exc.get(lemma, [])
+        allowed = set(irreg)
         cmp_, sup = compare_forms(lemma)
-        forms[1] = irreg[0] if irreg else cmp_
-        forms[2] = irreg[1] if len(irreg) > 1 else sup
+        if irreg:
+            cmp_ = irreg[0]
+        if len(irreg) > 1:
+            sup = irreg[1]
+        if attested(cmp_, lemma, freq, allowed):
+            forms[1] = cmp_
+        if attested(sup, lemma, freq, allowed):
+            forms[2] = sup
     return forms

@@ -58,6 +58,7 @@
 }
 
 .app-shell:has(.card-filter:focus-within) .tray,
-.app-shell:has(#name-input:focus) .tray {
+.app-shell:has(#name-input:focus) .tray,
+.app-shell:has(#name-input-bar:focus) .tray {
   opacity: 0.55;
 }

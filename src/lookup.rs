@@ -1,5 +1,3 @@
-use serde::Serialize;
-
 use crate::budget::Budget;
 use crate::collect::{fold_query, mask_of, pick_query};
 use crate::dict::{dictionary, dictionary_size};
@@ -7,16 +5,14 @@ use crate::heuristic::heuristic_target;
 use crate::lang::Lang;
 use crate::page::{PageReq, page, page_limit, page_offset};
 use crate::target::MorphTarget;
-
+use serde::Serialize;
 const DEFAULT_LIMIT: usize = 120;
 const MAX_LIMIT: usize = 200;
-
 #[derive(Clone, Debug, Serialize)]
 pub struct Chip {
     pub text: String,
     pub lemma: String,
 }
-
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WordGroup {
@@ -29,7 +25,6 @@ pub struct WordGroup {
     pub next_offset: usize,
     pub has_more: bool,
 }
-
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WordsResult {
@@ -46,7 +41,6 @@ pub struct WordsResult {
     pub browse: bool,
     pub target: MorphTarget,
 }
-
 #[derive(Clone, Debug, Serialize)]
 pub struct Groups {
     pub nouns: WordGroup,
@@ -54,7 +48,6 @@ pub struct Groups {
     pub adjectives: WordGroup,
     pub prepositions: WordGroup,
 }
-
 #[derive(Clone, Debug, Serialize)]
 pub struct Totals {
     pub nouns: usize,
@@ -62,21 +55,24 @@ pub struct Totals {
     pub adjectives: usize,
     pub prepositions: usize,
 }
-
 pub struct GroupQueries<'a> {
     pub nouns: &'a str,
     pub verbs: &'a str,
     pub adjectives: &'a str,
     pub prepositions: &'a str,
 }
-
 pub struct GroupPages {
     pub nouns: usize,
     pub verbs: usize,
     pub adjectives: usize,
     pub prepositions: usize,
 }
-
+pub struct GroupSeeds {
+    pub nouns: u64,
+    pub verbs: u64,
+    pub adjectives: u64,
+    pub prepositions: u64,
+}
 pub struct WordsQuery<'a> {
     pub name: &'a str,
     pub lang: Lang,
@@ -88,9 +84,9 @@ pub struct WordsQuery<'a> {
     pub offsets: GroupPages,
     pub limits: GroupPages,
     pub pos: &'a str,
+    pub seeds: GroupSeeds,
     pub target: Option<MorphTarget>,
 }
-
 pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
     let started = std::time::Instant::now();
     let browse = input.name.trim().is_empty();
@@ -118,6 +114,7 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
         browse,
         valid,
         lang: input.lang,
+        seed: input.seeds.nouns,
     });
     let verbs = page(PageReq {
         entries: &dict.verbs,
@@ -132,6 +129,7 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
         browse,
         valid,
         lang: input.lang,
+        seed: input.seeds.verbs,
     });
     let adjectives = page(PageReq {
         entries: &dict.adjectives,
@@ -146,6 +144,7 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
         browse,
         valid,
         lang: input.lang,
+        seed: input.seeds.adjectives,
     });
     let prepositions = page(PageReq {
         entries: &dict.prepositions,
@@ -160,6 +159,7 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
         browse,
         valid,
         lang: input.lang,
+        seed: input.seeds.prepositions,
     });
     WordsResult {
         remaining: budget.tiles(),
@@ -186,9 +186,7 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
         target,
     }
 }
-
 pub fn default_limit() -> usize {
     DEFAULT_LIMIT
 }
-
-pub use crate::page::{empty_pages, empty_queries};
+pub use crate::page::{empty_pages, empty_queries, empty_seeds};

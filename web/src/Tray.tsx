@@ -2,6 +2,8 @@ import { useRef } from "react";
 import type { Copy } from "./copy";
 import { caretAfterEdit, editDraft, spliceDraft } from "./draft";
 import { displayWord, type Placed } from "./sentence";
+import { ShuffleIcon } from "./ShuffleIcon";
+import { takeSentenceFocus } from "./focus";
 import type { Lang } from "./types";
 
 export function Tray(props: {
@@ -19,6 +21,7 @@ export function Tray(props: {
   onRemove: (index: number) => void;
   onUndo: () => void;
   onClear: () => void;
+  onShuffleAll: (button: HTMLButtonElement) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -95,6 +98,18 @@ export function Tray(props: {
           </button>
           <button type="button" className="btn" disabled={props.placed.length === 0 && !props.draft} onClick={props.onClear}>
             {props.copy.clear}
+          </button>
+          <button
+            type="button"
+            className="shuffle-pill"
+            aria-label={props.copy.shuffleAll}
+            onClick={(event) => {
+              props.onShuffleAll(event.currentTarget);
+              takeSentenceFocus();
+            }}
+          >
+            <ShuffleIcon size={16} />
+            <span>{props.copy.shuffleShort}</span>
           </button>
         </div>
       </div>

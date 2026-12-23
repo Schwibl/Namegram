@@ -1,6 +1,6 @@
 use namegram::heuristic::heuristic_target;
 use namegram::lang::Lang;
-use namegram::lookup::{WordsQuery, empty_pages, empty_queries, find_words};
+use namegram::lookup::{WordsQuery, empty_pages, empty_queries, empty_seeds, find_words};
 use namegram::target::MorphTarget;
 
 #[test]
@@ -32,6 +32,7 @@ fn inflected_chip_respects_letter_budget() {
         offsets: empty_pages(),
         limits: empty_pages(),
         pos: "",
+        seeds: empty_seeds(),
         limit: 48,
         target: Some(target),
     });

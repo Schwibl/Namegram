@@ -1,5 +1,6 @@
 .tray {
   position: relative;
+  z-index: 40;
   background: var(--bg-well);
   border: 2px solid var(--line);
   border-radius: var(--r-panel);

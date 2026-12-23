@@ -3,6 +3,8 @@ import { CatCard } from "./CatCard";
 import type { CardLoad } from "./board";
 import type { Copy } from "./copy";
 import { compactCount } from "./format";
+import { ShuffleIcon } from "./ShuffleIcon";
+import { takeSentenceFocus } from "./focus";
 import type { BoardCat, CardQueries } from "./sentence";
 import type { Lang, WordsResponse } from "./types";
 
@@ -18,6 +20,10 @@ export function ChipBoard(props: {
   onPick: (word: string, cat: BoardCat, event: MouseEvent<HTMLButtonElement>) => void;
   onNeedMore: (cat: BoardCat) => void;
   onRetry: (cat: BoardCat) => void;
+  onShuffle: (cat: BoardCat, button: HTMLButtonElement) => void;
+  onShuffleAll: (button: HTMLButtonElement) => void;
+  shuffling: Record<BoardCat, boolean>;
+  deals: Record<BoardCat, number>;
 }) {
   if (!props.words) return null;
   const groups = [
@@ -61,8 +67,23 @@ export function ChipBoard(props: {
             onPick={props.onPick}
             onNeedMore={() => props.onNeedMore(item.key)}
             onRetry={() => props.onRetry(item.key)}
+            onShuffle={(button) => props.onShuffle(item.key, button)}
+            shuffling={props.shuffling[item.key]}
+            dealKey={props.deals[item.key]}
           />
         ))}
+        <button
+          type="button"
+          className="shuffle-all"
+          aria-label={props.copy.shuffleAll}
+          title={props.copy.shuffleAll}
+          onClick={(event) => {
+            props.onShuffleAll(event.currentTarget);
+            takeSentenceFocus();
+          }}
+        >
+          <ShuffleIcon size={22} />
+        </button>
       </section>
     </div>
   );

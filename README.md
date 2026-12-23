@@ -32,16 +32,16 @@ Chip payloads are paginated. Default page size is 48 per group. Search and load 
 
 English uses Open English WordNet 2026 (CC BY 4.0), curated with the MIT FrequencyWords list:
 
-* nouns: 15967
-* verbs: 4834
-* adjectives: 6740
+* nouns: 15967 lemmas, 21715 surface forms
+* verbs: 4834 lemmas, 13212 surface forms
+* adjectives: 6740 lemmas, 7886 surface forms
 * prepositions: 61
 
 Russian uses OpenRussian (CC BY-SA 4.0), curated with the MIT FrequencyWords list:
 
-* nouns: 7203
-* verbs: 3654
-* adjectives: 1942
+* nouns: 7202 lemmas, 58291 surface forms
+* verbs: 3654 lemmas, 45732 surface forms
+* adjectives: 1941 lemmas, 27751 surface forms
 * prepositions: 52
 
 Full attribution is in `NOTICE.md`. Rebuild with `python3 scripts/build_dicts.py`.

@@ -10,7 +10,10 @@ import "./styles/tray.css";
 import "./styles/chips.css";
 import "./styles/scroll.css";
 import "./styles/filter.css";
+import "./styles/shuffle.css";
+import "./styles/shuffle-fx.css";
 import "./styles/victory.css";
+import "./styles/name-gate.css";
 import "./fx/fx.css";
 
 const root = document.getElementById("root");

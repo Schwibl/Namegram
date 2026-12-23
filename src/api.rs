@@ -66,6 +66,12 @@ pub fn words_payload(body: WordsBody) -> Result<Value, String> {
             prepositions: body.limit_prepositions,
         },
         pos: &body.pos,
+        seeds: crate::lookup::GroupSeeds {
+            nouns: body.seed_nouns,
+            verbs: body.seed_verbs,
+            adjectives: body.seed_adjectives,
+            prepositions: body.seed_prepositions,
+        },
         target: body.target,
     });
     serde_json::to_value(result).map_err(|err| err.to_string())

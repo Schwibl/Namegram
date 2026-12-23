@@ -1,6 +1,8 @@
 use namegram::dict::dictionary;
 use namegram::lang::Lang;
-use namegram::lookup::{GroupQueries, WordsQuery, empty_pages, empty_queries, find_words};
+use namegram::lookup::{
+    GroupQueries, WordsQuery, empty_pages, empty_queries, empty_seeds, find_words,
+};
 use namegram::validate::validate_text;
 
 #[test]
@@ -26,6 +28,7 @@ fn english_lookup_returns_budget_safe_prepositions() {
         offsets: empty_pages(),
         limits: empty_pages(),
         pos: "",
+        seeds: empty_seeds(),
         limit: 48,
         target: None,
     });
@@ -62,6 +65,7 @@ fn hyphenated_preposition_ignores_separator_in_budget() {
         offsets: empty_pages(),
         limits: empty_pages(),
         pos: "",
+        seeds: empty_seeds(),
         limit: 48,
         target: None,
     });
@@ -92,6 +96,7 @@ fn per_card_query_filters_only_that_group() {
         offsets: empty_pages(),
         limits: empty_pages(),
         pos: "",
+        seeds: empty_seeds(),
         limit: 48,
         target: None,
     });

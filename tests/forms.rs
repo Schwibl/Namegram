@@ -1,5 +1,7 @@
 use namegram::lang::Lang;
-use namegram::lookup::{GroupPages, WordsQuery, empty_pages, empty_queries, find_words};
+use namegram::lookup::{
+    GroupPages, WordsQuery, empty_pages, empty_queries, empty_seeds, find_words,
+};
 use namegram::validate::validate_text;
 
 fn query<'a>(name: &'a str, lang: Lang, limit: usize) -> WordsQuery<'a> {
@@ -13,6 +15,7 @@ fn query<'a>(name: &'a str, lang: Lang, limit: usize) -> WordsQuery<'a> {
         offsets: empty_pages(),
         limits: empty_pages(),
         pos: "",
+        seeds: empty_seeds(),
         limit,
         target: None,
     }

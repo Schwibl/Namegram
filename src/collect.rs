@@ -14,8 +14,10 @@ pub struct CollectCtx<'a> {
     pub browse: bool,
     pub lang: Lang,
     pub prefer_slot: u8,
+    pub seed: u64,
 }
 
+#[derive(Clone, Copy)]
 struct Hit<'a> {
     text: &'a str,
     lemma: &'a str,
@@ -54,11 +56,17 @@ pub fn collect(entries: &[Entry], ctx: &CollectCtx<'_>) -> WordGroup {
     }
     let mut matched: Vec<Hit<'_>> = best.into_values().collect();
     matched.sort_by(|a, b| {
-        b.preferred
-            .cmp(&a.preferred)
+        b.text
+            .chars()
+            .count()
+            .cmp(&a.text.chars().count())
             .then(a.rank.cmp(&b.rank))
             .then(a.text.cmp(b.text))
     });
+    if ctx.seed != 0 {
+        let order = crate::shuffle::shuffle_order(matched.len(), ctx.seed);
+        matched = order.into_iter().map(|index| matched[index]).collect();
+    }
     let available = seen.len();
     let total = matched.len();
     let items = matched
