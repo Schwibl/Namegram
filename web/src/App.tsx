@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { fetchHealth, fetchMorph } from "./api";
+import { CAT_COLOR } from "./catColor";
 import { ChipBoard } from "./ChipBoard";
 import { copyFor } from "./copy";
 import { Finale } from "./Finale";
 import { takeSentenceFocus } from "./focus";
-import { playFinale } from "./fx/finale";
+import { cancelFinale, playFinale } from "./fx/finale";
 import { flyLetters, pulseTile } from "./fx/flyLetters";
 import { formatLatency, heatLevel, prefersReducedMotion } from "./fx/motion";
 import { bindCanvas, resizeCanvas, spawnSparks } from "./fx/particles";
@@ -14,16 +15,13 @@ import { NameGate } from "./NameGate";
 import { emptyQueries, usedText, type BoardCat, type CardQueries, type Placed } from "./sentence";
 import { namePrompt, pickSampleName } from "./sampleNames";
 import { playAllShuffle, playCardShuffle } from "./fx/shuffleFx";
-import { playPickMeme } from "./fx/memeFx";
+import { playPickMeme, playTypedPick } from "./fx/memeFx";
 import { preloadVfx } from "./fx/vfxAssets";
+import { clearedPlay, finaleOpen } from "./playReset";
 import { TopBar } from "./TopBar";
 import { Tray } from "./Tray";
 import { useBoard } from "./useBoard";
 import type { Lang, MorphTarget } from "./types";
-
-const CAT_COLOR: Record<BoardCat | "morph" | "typed", string> = {
-  noun: "#FF6B2C", verb: "#00D4B8", adj: "#FFD22B", prep: "#84A6FF", morph: "#FF4D8D", typed: "#F6F3EA",
-};
 
 export function App() {
   const [lang, setLang] = useState<Lang>("en");
@@ -61,6 +59,7 @@ export function App() {
   const elapsedUs = board.elapsedUs;
 
   useEffect(() => {
+    document.documentElement.lang = lang;
     if (gateOpen) document.getElementById("name-input")?.focus();
   }, [gateOpen, lang]);
 
@@ -120,17 +119,28 @@ export function App() {
   function commitDraft() {
     const word = draft.trim();
     if (!word) return;
+    playTypedPick(CAT_COLOR.typed);
     setPlaced((items) => [...items, { text: word, cat: "typed" }]);
     setDraft("");
     takeSentenceFocus();
   }
 
   function resetPlay() {
-    setPlaced([]);
-    setDraft("");
-    setError("");
-    setTarget(undefined);
-    setQueries(emptyQueries());
+    const next = clearedPlay();
+    setPlaced(next.placed); setDraft(next.draft); setError(next.error);
+    setTarget(next.target); setQueries(next.queries); setEditing(next.editing);
+    cancelFinale();
+  }
+
+  function playAgain() {
+    resetPlay();
+    window.setTimeout(() => takeSentenceFocus(), 0);
+  }
+
+  function keepEditing() {
+    cancelFinale();
+    setEditing(true);
+    window.setTimeout(() => takeSentenceFocus(), 0);
   }
 
   function switchLang(next: Lang) {
@@ -166,6 +176,7 @@ export function App() {
       <div className="fx-layer" aria-hidden="true"><div id="prism-sweep" className="prism-sweep" /></div>
       <div id="shockwave-a" className="shockwave" aria-hidden="true" />
       <div id="shockwave-b" className="shockwave shockwave--b" aria-hidden="true" />
+      <div id="shockwave-c" className="shockwave" aria-hidden="true" />
       <main className="app-shell">
         <TopBar copy={copy} lang={lang} name={name} sampleName={sampleName} elapsedUs={elapsedUs} tick={tick} nameInputId={gateOpen ? "name-input-bar" : "name-input"} onLang={switchLang} onName={(value) => { setName(value); resetPlay(); }} onNameBlur={() => { if (name.trim()) takeSentenceFocus(); }} />
         <div className="rack-block">
@@ -181,7 +192,7 @@ export function App() {
       </main>
       <div className="sr-only" aria-live="polite">{complete ? copy.liveWin : copy.left(local.remainingLetters)}</div>
       <NameGate open={gateOpen} copy={copy} lang={lang} name={name} sampleName={sampleName} onName={(value) => { setName(value); resetPlay(); }} onLang={switchLang} onStart={startPlay} onBrowse={browsePlay} />
-      <Finale open={complete && !editing} copy={copy} lang={lang} words={[...placed.map((item) => item.text), ...(draft ? [draft] : [])]} meta={copy.meta(name, local.totalLetters, formatLatency(elapsedUs))} copied={copied} reduced={reduced} onCopy={async () => { await navigator.clipboard.writeText(sentence.trim()); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }} onReplay={() => playFinale(document.getElementById("tray"))} onEdit={() => { setEditing(true); window.setTimeout(() => takeSentenceFocus(), 0); }} />
+      <Finale open={finaleOpen(complete, editing)} copy={copy} lang={lang} words={[...placed.map((item) => item.text), ...(draft ? [draft] : [])]} meta={copy.meta(name, local.totalLetters, formatLatency(elapsedUs))} copied={copied} reduced={reduced} onCopy={async () => { await navigator.clipboard.writeText(sentence.trim()); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }} onPlayAgain={playAgain} onReplay={() => playFinale(document.getElementById("tray"))} onEdit={keepEditing} />
     </>
   );
 }

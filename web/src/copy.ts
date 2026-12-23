@@ -46,6 +46,7 @@ export type Copy = {
   copy: string;
   copied: string;
   replay: string;
+  playAgain: string;
   edit: string;
   stamp: string;
   yoNote: string;
@@ -105,6 +106,7 @@ const EN: Copy = {
   copy: "Copy sentence",
   copied: "Copied!",
   replay: "Replay FX",
+  playAgain: "Play again",
   edit: "Keep editing",
   stamp: "100% Exact Anagram",
   yoNote: "Yo is counted as ye.",
@@ -163,7 +165,8 @@ const RU: Copy = {
   morphEmpty: "Нет законных форм на оставшиеся буквы.",
   copy: "Скопировать",
   copied: "Скопировано!",
-  replay: "Повторить",
+  replay: "Ещё эффекты",
+  playAgain: "Начать заново",
   edit: "Редактировать",
   stamp: "100% точная анаграмма",
   yoNote: "Буква ё считается как е.",

@@ -1,113 +1,93 @@
 import { prefersReducedMotion } from "./motion";
 import { spawnSparks } from "./particles";
-import {
-  FILTER_STICKERS,
-  FINALE_STICKERS,
-  LAUGH,
-  PICK_STICKERS,
-  SHUFFLE_ALL_STICKERS,
-  SPIN_STICKERS,
-} from "./vfxAssets";
+import { spawnCallout, spawnRandomCallout, mixCallout, shuffleAllCallout } from "./memeCallouts";
+import { burstStickers, hitmarker, isMobile, pick, rand, sticker } from "./memeEngine";
+import { flashOverlay, pulseStrobe, shakeScreen } from "./memeShake";
+import { trayPickPoint } from "../playReset";
+import { FILTER_STICKERS, LAUGH, PICK_STICKERS, SHUFFLE_ALL_STICKERS, SPIN_STICKERS } from "./vfxAssets";
 
-const MAX_NODES = 28;
-let active = 0;
 let filterIndex = 0;
-let lastFilterAt = 0;
+let lastFilterAt = Number.NEGATIVE_INFINITY;
 
-function layer(): HTMLElement | null {
-  return document.querySelector(".fx-layer");
-}
+export { clearMemes, liveMemeCount, MAX_NODES } from "./memeEngine";
 
-function pick<T>(items: T[]): T {
-  return items[Math.floor(Math.random() * items.length)] as T;
-}
-
-function mount(node: HTMLElement, life: number): void {
-  const host = layer();
-  if (!host || active >= MAX_NODES) return;
-  active += 1;
-  host.appendChild(node);
-  const done = () => {
-    if (!node.isConnected) return;
-    node.remove();
-    active = Math.max(0, active - 1);
-  };
-  node.addEventListener("animationend", done, { once: true });
-  window.setTimeout(done, life);
-}
-
-function sticker(src: string, x: number, y: number, size: number, spin: boolean, life: number): void {
-  const img = document.createElement("img");
-  img.src = src;
-  img.alt = "";
-  img.className = spin ? "meme-sticker is-spin" : "meme-sticker";
-  img.style.left = `${x}px`;
-  img.style.top = `${y}px`;
-  img.style.width = `${size}px`;
-  img.style.height = `${size}px`;
-  img.style.setProperty("--dx", `${(Math.random() - 0.5) * 180}px`);
-  img.style.setProperty("--dy", `${-40 - Math.random() * 120}px`);
-  mount(img, life);
-}
-
-function hitmarker(x: number, y: number, size: number): void {
-  const mark = document.createElement("div");
-  mark.className = "hitmarker";
-  mark.style.left = `${x}px`;
-  mark.style.top = `${y}px`;
-  mark.style.width = `${size}px`;
-  mark.style.height = `${size}px`;
-  mark.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-  mount(mark, 420);
+export function playTypedPick(color: string): void {
+  const point = trayPickPoint(document.getElementById("tray"));
+  playPickMeme(point.x, point.y, color);
 }
 
 export function playPickMeme(x: number, y: number, color: string): void {
   if (prefersReducedMotion()) return;
-  sticker(LAUGH, x, y, 72, false, 860);
-  hitmarker(x, y, 36);
-  sticker(pick(PICK_STICKERS), x - 28, y - 10, 48, false, 780);
-  if (Math.random() > 0.35) sticker(pick(PICK_STICKERS), x + 30, y + 8, 44, false, 820);
-  spawnSparks(x, y, color, 12);
+  const mobile = isMobile();
+  const laugh = mobile ? rand(120, 145) : rand(150, 190);
+  sticker(LAUGH, x, y, laugh, false, 1400, rand(-40, 40), rand(-70, -20));
+  const extras = 4 + Math.floor(Math.random() * 3);
+  burstStickers(PICK_STICKERS, x, y, extras, mobile ? 72 : 96, mobile ? 96 : 130, rand(1200, 1400), mobile ? 140 : 210);
+  const marks = 2 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < marks; i += 1) {
+    hitmarker(x + rand(-50, 50), y + rand(-40, 40), rand(60, 88));
+  }
+  spawnSparks(x, y, color, 28);
+  shakeScreen(false);
+  spawnRandomCallout(x, y - (mobile ? 70 : 96), 1300);
 }
 
 export function playFilterMeme(input: HTMLElement): void {
   if (prefersReducedMotion()) return;
   const now = performance.now();
-  if (now - lastFilterAt < 80) return;
+  if (now - lastFilterAt < 28) return;
   lastFilterAt = now;
   const rect = input.getBoundingClientRect();
-  const x = rect.right - 8;
-  const y = rect.top + 4;
+  const x = rect.left + rect.width * rand(0.35, 0.92) + rand(-18, 18);
+  const y = rect.top + rand(-10, 18);
   const src = FILTER_STICKERS[filterIndex % FILTER_STICKERS.length] as string;
   filterIndex += 1;
-  sticker(src, x, y, 36, false, 420);
-  hitmarker(x + 10, y + 8, 16);
-  spawnSparks(x, y, "#F6F3EA", 4);
+  sticker(src, x, y, rand(76, 104), filterIndex % 2 === 0, 950, rand(-70, 70), rand(-90, -20));
+  hitmarker(x + 10, y + 8, 36);
+  spawnSparks(x, y, "#F6F3EA", 8);
 }
 
 export function playShuffleMemes(x: number, y: number, big: boolean): void {
   if (prefersReducedMotion()) return;
-  const pool = big ? SHUFFLE_ALL_STICKERS : SPIN_STICKERS;
-  const count = big ? 12 : 3;
-  for (let i = 0; i < count; i += 1) {
-    const angle = (Math.PI * 2 * i) / count;
-    sticker(pick(pool), x + Math.cos(angle) * 36, y + Math.sin(angle) * 28, big ? 64 : 48, true, 900);
+  if (!big) {
+    burstStickers(SPIN_STICKERS, x, y, 8, isMobile() ? 72 : 88, isMobile() ? 96 : 120, 1200, isMobile() ? 150 : 210);
+    hitmarker(x, y, 64);
+    hitmarker(x + 36, y - 22, 52);
+    spawnCallout(mixCallout(), x, y - 70, 1200);
+    shakeScreen(false);
+    return;
   }
-  hitmarker(x, y, big ? 54 : 28);
-  if (big) sticker(LAUGH, x, y, 96, false, 900);
+  const mobile = isMobile();
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  for (let i = 0; i < 28; i += 1) {
+    const edge = i % 4;
+    const sx = edge === 0 ? rand(20, w * 0.3) : edge === 1 ? rand(w * 0.7, w - 20) : rand(24, w - 24);
+    const sy = edge === 2 ? rand(20, h * 0.28) : edge === 3 ? rand(h * 0.7, h - 20) : rand(24, h - 24);
+    sticker(
+      pick(SHUFFLE_ALL_STICKERS),
+      sx,
+      sy,
+      mobile ? rand(76, 110) : rand(110, 160),
+      true,
+      1400,
+      (w / 2 - sx) * rand(0.2, 0.8),
+      (h / 2 - sy) * rand(0.2, 0.8),
+    );
+  }
+  const laughs = 2 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < laughs; i += 1) {
+    sticker(LAUGH, rand(w * 0.2, w * 0.8), rand(h * 0.2, h * 0.7), mobile ? rand(140, 170) : rand(160, 210), false, 1500);
+  }
+  for (let i = 0; i < 4; i += 1) hitmarker(rand(80, w - 80), rand(80, h - 80), rand(72, 110));
+  spawnSparks(x, y, "#FFD22B", 120);
+  shakeScreen(true);
+  pulseStrobe(1100);
+  flashOverlay(800);
+  spawnCallout(shuffleAllCallout(), w / 2, h * 0.28, 1600, true);
 }
 
-export function playFinaleMemes(): void {
-  if (prefersReducedMotion()) return;
-  const x = window.innerWidth / 2;
-  const y = window.innerHeight / 2;
-  sticker(LAUGH, x, y, 180, false, 1600);
-  FINALE_STICKERS.forEach((src, index) => {
-    const angle = (Math.PI * 2 * index) / FINALE_STICKERS.length;
-    sticker(src, x + Math.cos(angle) * 160, y + Math.sin(angle) * 110, 72, index % 2 === 0, 1500);
-  });
-  hitmarker(x, y, 72);
-  hitmarker(x - 80, y - 40, 40);
-  hitmarker(x + 90, y + 30, 40);
+export function resetFilterMemeClock(): void {
+  lastFilterAt = Number.NEGATIVE_INFINITY;
+  filterIndex = 0;
 }

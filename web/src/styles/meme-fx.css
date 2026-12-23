@@ -1,24 +1,37 @@
 .fx-layer,
 .meme-sticker,
-.hitmarker {
+.hitmarker,
+.mlg-callout,
+.strobe-flash {
   pointer-events: none;
 }
 
 .meme-sticker,
-.hitmarker {
+.hitmarker,
+.mlg-callout {
   position: fixed;
   z-index: 95;
   transform: translate(-50%, -50%);
-  animation: memePop 780ms cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+}
+
+.meme-sticker {
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px #ffd22b) drop-shadow(0 0 18px #ff4d8d);
+  animation: memePop 1200ms cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+}
+
+.meme-sticker.is-pixel,
+.victory-memes__gif.is-pixel {
+  image-rendering: pixelated;
 }
 
 .meme-sticker.is-spin {
-  animation: memeSpin 900ms cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+  animation-name: memeSpin;
 }
 
 .hitmarker {
   color: #f6f3ea;
-  filter: drop-shadow(0 0 6px #ff3b53);
+  filter: drop-shadow(0 0 8px #ff3b53);
   animation: hitFlash 420ms ease-out forwards;
 }
 
@@ -28,16 +41,61 @@
   display: block;
 }
 
+.mlg-callout {
+  z-index: 96;
+  font-family: Impact, Haettenschweiler, "Arial Black", sans-serif;
+  font-weight: 900;
+  font-size: clamp(26px, 5.4vw, 58px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff36a 0%, #ff3b53 48%, #7cff3a 100%);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 3px #050505;
+  filter: drop-shadow(0 0 12px #ffd22b);
+  white-space: nowrap;
+  animation: calloutPop 1400ms cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+}
+
+.mlg-callout.is-giant {
+  font-size: clamp(32px, 7vw, 78px);
+}
+
+.strobe-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 210, 43, 0.28), rgba(255, 77, 141, 0.16) 42%, transparent 70%);
+  opacity: 0;
+}
+
+.strobe-flash.is-playing {
+  animation: strobeFlash 800ms ease-out forwards;
+}
+
+.app-shell.is-screen-shake {
+  animation: screenShake 120ms linear;
+}
+
+.app-shell.is-big-shake {
+  animation: bigShake 360ms linear;
+}
+
+.app-shell.is-strobe {
+  animation: rainbowPulse 900ms ease-in-out;
+}
+
 @keyframes memePop {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
-  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -48px))) scale(0.86); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  10% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--spin, 0deg)); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -48px))) scale(0.72) rotate(var(--spin, 12deg)); }
 }
 
 @keyframes memeSpin {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
-  20% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -64px))) scale(0.9) rotate(420deg); }
+  10% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(40deg); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1.04) rotate(220deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -64px))) scale(0.78) rotate(var(--spin, 420deg)); }
 }
 
 @keyframes hitFlash {
@@ -46,9 +104,51 @@
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
 }
 
+@keyframes calloutPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(var(--tilt, -8deg)); }
+  10% { opacity: 1; transform: translate(-50%, -58%) scale(1.18) rotate(var(--tilt, -8deg)); }
+  75% { opacity: 1; transform: translate(-50%, -70%) scale(1) rotate(var(--tilt, -8deg)); }
+  100% { opacity: 0; transform: translate(-50%, -110%) scale(0.9) rotate(var(--tilt, -8deg)); }
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 2px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -1px); }
+}
+
+@keyframes bigShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-8px, 4px); }
+  40% { transform: translate(7px, -5px); }
+  60% { transform: translate(-6px, -3px); }
+  80% { transform: translate(5px, 4px); }
+}
+
+@keyframes rainbowPulse {
+  0%, 100% { filter: none; }
+  50% { filter: drop-shadow(0 0 18px #ff4d8d) drop-shadow(0 0 22px #00d4b8); }
+}
+
+@keyframes strobeFlash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .meme-sticker,
-  .hitmarker {
+  .hitmarker,
+  .mlg-callout,
+  .strobe-flash,
+  .victory-memes {
     display: none !important;
+  }
+
+  .app-shell.is-screen-shake,
+  .app-shell.is-big-shake,
+  .app-shell.is-strobe {
+    animation: none !important;
   }
 }

@@ -14,8 +14,14 @@ export default defineConfig({
       "/api": "http://127.0.0.1:3001",
     },
   },
+  preview: {
+    port: 4173,
+    proxy: {
+      "/api": "http://127.0.0.1:3001",
+    },
+  },
   test: {
-    environment: "node",
+    environment: "jsdom",
     include: ["src/**/*.test.ts"],
   },
 });

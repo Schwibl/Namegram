@@ -13,6 +13,7 @@ import "./styles/filter.css";
 import "./styles/shuffle.css";
 import "./styles/shuffle-fx.css";
 import "./styles/victory.css";
+import "./styles/victory-memes.css";
 import "./styles/name-gate.css";
 import "./fx/fx.css";
 import "./styles/meme-fx.css";

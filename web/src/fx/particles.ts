@@ -68,13 +68,14 @@ export function spawnBurst(x: number, y: number, colors: string[], count = 24): 
   startLoop();
 }
 
-export function spawnConfetti(tray: DOMRect | null): void {
+export function spawnConfetti(tray: DOMRect | null, total?: number): void {
   if (prefersReducedMotion()) return;
   const w = window.innerWidth;
   const h = window.innerHeight;
   const mobile = w < 700;
-  const sideCount = mobile ? 30 : 45;
-  const burstCount = mobile ? 30 : 50;
+  const scale = total ? total / (mobile ? 90 : 140) : 1;
+  const sideCount = Math.round((mobile ? 30 : 45) * scale);
+  const burstCount = Math.round((mobile ? 30 : 50) * scale);
   for (const side of [-1, 1]) {
     const ox = side < 0 ? 12 : w - 12;
     for (let i = 0; i < sideCount; i += 1) {
