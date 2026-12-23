@@ -113,8 +113,6 @@ def ru_form_ok(word, lemma, slot, kind=""):
         return False
     if lemma == "забрало" and word == "забрал":
         return False
-    if len(word) < 3 and word != lemma:
-        return False
     free = (kind == "verbs" and slot in RU_PAST) or (kind == "adjectives" and slot in RU_SHORT)
     if (
         not free

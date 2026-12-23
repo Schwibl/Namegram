@@ -10,7 +10,9 @@ EN_KEEP = [
     "needs", "wills", "beings", "forwards", "things", "years", "hands",
     "going", "doing", "used", "seeing", "warmer", "cooler", "bigger",
     "better", "faster", "older", "younger", "smaller", "larger", "stronger",
-    "longer", "shorter", "brighter", "darker",
+    "longer", "shorter", "brighter", "darker", "greener", "stupider",
+    "stupidest", "handsomest", "sincerest", "remotest", "curiouser",
+    "solider", "damnedest", "awesomest",
 ]
 EN_DROP = [
     "hes", "its", "haves", "noes", "ares", "sos", "ans", "bing",
@@ -19,19 +21,23 @@ EN_LINKS = {
     "needs": "need", "wills": "will", "beings": "being", "forwards": "forward",
     "things": "thing", "years": "year", "hands": "hand", "going": "go",
     "doing": "do", "used": "use", "seeing": "see", "warmer": "warm",
-    "cooler": "cool", "bigger": "big", "better": "good",
+    "cooler": "cool", "bigger": "big", "better": "good", "greener": "green",
+    "stupider": "stupid", "stupidest": "stupid", "handsomest": "handsome",
+    "sincerest": "sincere", "remotest": "remote", "curiouser": "curious",
+    "solider": "solid", "damnedest": "damned", "awesomest": "awesome",
 }
 EN_FALSE = {
     "slaver": "slav", "loner": "lone", "liver": "live", "downer": "down",
     "bother": "both", "outsider": "outside", "teenager": "teenage",
     "founder": "found", "opener": "open", "porter": "port", "slacker": "slack",
-    "liter": "lit",
+    "liter": "lit", "outer": "out", "peter": "pet", "modest": "mod",
+    "faber": "fab",
 }
 RU_KEEP = [
     "парашют", "брошюра", "жюри", "плащом", "прыщом", "плющом", "мощой",
     "развлечься", "поберечься", "пересечься", "отвлечься", "отречься",
     "беречься", "увлечься", "улечься", "умер", "достиг", "возник", "исчез",
-    "погиб", "уверен", "мал", "рад",
+    "погиб", "уверен", "мал", "рад", "ел", "ем", "юн", "ал",
 ]
 RU_DROP = [
     "постоялеца", "обломока", "двоек", "неподходящому", "неподходящое",
@@ -42,6 +48,7 @@ RU_FALSE = {"пя": "пять", "па": "пай", "забрал": "забрал�
 RU_LINKS = {
     "плащом": "плащ", "умер": "умереть", "достиг": "достигнуть",
     "развлечься": "развлечься", "постарайтесь": "постараться",
+    "ел": "есть", "ем": "есть", "юн": "юный", "ал": "алый",
 }
 
 

@@ -21,7 +21,9 @@ EN_BOGUS = {
 EN_FALSE_CMP = {
     "slaver", "loner", "liver", "downer", "bother", "outsider", "teenager",
     "founder", "opener", "porter", "slacker", "goner", "easter", "liter",
+    "outer", "peter", "modest", "faber",
 }
+EN_NO_CMP = {"out", "pet", "mod", "fab"}
 
 
 def invert_exc(mapping):
@@ -121,11 +123,13 @@ def keep_adj(form, lemma, freq, allowed, ctx):
         return True
     if lemma.endswith(("est", "er")) and form.startswith(lemma):
         return False
-    if not synthetic_adj(lemma, allowed):
+    if lemma in EN_NO_CMP or lemma in ctx["attr"]:
         return False
-    if lemma in ctx["pert"] or lemma in ctx["attr"]:
+    if lemma in ctx["pert"] and lemma not in ctx["ants"]:
         return False
     if form in ctx["nouns"]:
+        if not synthetic_adj(lemma, allowed):
+            return False
         if lemma in ctx["ants"]:
             return True
         return form in ctx["gloss"].get(lemma, ())
@@ -165,7 +169,7 @@ def en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc, freq, ctx):
         if keep_form(third, lemma, freq, allowed, closed_only, "verb"):
             forms[3] = third
     else:
-        if lemma in EN_CLOSED or len(lemma) < 3:
+        if lemma in EN_CLOSED or lemma in EN_NO_CMP or len(lemma) < 3:
             return forms
         irreg = adj_exc.get(lemma, [])
         allowed = set(irreg)
