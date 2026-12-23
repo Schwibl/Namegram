@@ -32,8 +32,30 @@
   background: #466374;
 }
 
+.card-scroll__sentinel { height: 1px; }
+
+.card-load {
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1a2830, #2b3f4a, #1a2830);
+  background-size: 200% 100%;
+  animation: loadPulse 900ms linear infinite;
+}
+
+@keyframes loadPulse {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.retry-pill { margin-top: 10px; min-height: 36px; }
+
 @media (max-width: 959px) {
   .card-scroll {
-    max-height: clamp(260px, 52dvh, 460px);
+    max-height: clamp(240px, 48dvh, 440px);
   }
+}
+
+@media (max-width: 379px) and (max-height: 820px) {
+  .card-scroll { max-height: clamp(220px, 44dvh, 360px); }
 }

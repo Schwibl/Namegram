@@ -1,3 +1,5 @@
+use std::collections::{HashMap, HashSet};
+
 use crate::dict::Entry;
 use crate::lang::Lang;
 use crate::lookup::{Chip, WordGroup};
@@ -9,57 +11,90 @@ pub struct CollectCtx<'a> {
     pub query: &'a str,
     pub offset: usize,
     pub limit: usize,
-    pub valid: bool,
+    pub browse: bool,
     pub lang: Lang,
+    pub prefer_slot: u8,
 }
 
-pub fn collect(entries: &[Entry], slot: u8, ctx: &CollectCtx<'_>) -> WordGroup {
-    if !ctx.valid {
-        return WordGroup {
-            items: Vec::new(),
-            total: 0,
-            available: 0,
-            offset: ctx.offset,
-            limit: ctx.limit,
-        };
-    }
-    let mut matched = Vec::new();
-    let mut available = 0usize;
+struct Hit<'a> {
+    text: &'a str,
+    lemma: &'a str,
+    rank: u16,
+    preferred: bool,
+}
+
+pub fn collect(entries: &[Entry], ctx: &CollectCtx<'_>) -> WordGroup {
+    let mut best: HashMap<&str, Hit<'_>> = HashMap::new();
+    let mut seen: HashSet<&str> = HashSet::new();
     for entry in entries {
-        let form = entry.form(slot);
-        if form.mask & !ctx.mask != 0 {
-            continue;
+        for (slot, form) in &entry.forms {
+            if !ctx.browse && !fits(form.mask, &form.counts, ctx.mask, ctx.remaining) {
+                continue;
+            }
+            seen.insert(form.word.as_str());
+            if !ctx.query.is_empty()
+                && !matches_query(&form.word, &entry.lemma, ctx.query, ctx.lang)
+            {
+                continue;
+            }
+            let preferred = *slot == ctx.prefer_slot;
+            let hit = Hit {
+                text: form.word.as_str(),
+                lemma: entry.lemma.as_str(),
+                rank: entry.rank,
+                preferred,
+            };
+            match best.get(form.word.as_str()) {
+                Some(current) if !better(&hit, current) => {}
+                _ => {
+                    best.insert(form.word.as_str(), hit);
+                }
+            }
         }
-        if !form
-            .counts
-            .iter()
-            .zip(ctx.remaining.iter())
-            .all(|(n, left)| n <= left)
-        {
-            continue;
-        }
-        available += 1;
-        if !matches_query(&form.word, &entry.lemma, ctx.query, ctx.lang) {
-            continue;
-        }
-        matched.push(Chip {
-            text: form.word.clone(),
-            lemma: entry.lemma.clone(),
-        });
     }
+    let mut matched: Vec<Hit<'_>> = best.into_values().collect();
+    matched.sort_by(|a, b| {
+        b.preferred
+            .cmp(&a.preferred)
+            .then(a.rank.cmp(&b.rank))
+            .then(a.text.cmp(b.text))
+    });
+    let available = seen.len();
     let total = matched.len();
     let items = matched
         .into_iter()
         .skip(ctx.offset)
         .take(ctx.limit)
-        .collect();
+        .map(|hit| Chip {
+            text: hit.text.to_string(),
+            lemma: hit.lemma.to_string(),
+        })
+        .collect::<Vec<_>>();
+    let next_offset = ctx.offset.saturating_add(items.len());
     WordGroup {
         items,
         total,
         available,
+        unfiltered_total: available,
         offset: ctx.offset,
         limit: ctx.limit,
+        next_offset,
+        has_more: next_offset < total,
     }
+}
+
+fn better(next: &Hit<'_>, current: &Hit<'_>) -> bool {
+    next.preferred && !current.preferred || next.rank < current.rank
+}
+
+fn fits(mask: u64, counts: &[u8], have_mask: u64, remaining: &[u8]) -> bool {
+    if mask & !have_mask != 0 {
+        return false;
+    }
+    counts
+        .iter()
+        .zip(remaining.iter())
+        .all(|(n, left)| n <= left)
 }
 
 fn matches_query(word: &str, lemma: &str, query: &str, lang: Lang) -> bool {
@@ -91,25 +126,5 @@ pub fn pick_query(specific: &str, fallback: &str, lang: Lang) -> String {
         fallback.to_string()
     } else {
         folded
-    }
-}
-
-pub fn make_ctx<'a>(
-    remaining: &'a [u8],
-    mask: u64,
-    query: &'a str,
-    offset: usize,
-    limit: usize,
-    valid: bool,
-    lang: Lang,
-) -> CollectCtx<'a> {
-    CollectCtx {
-        remaining,
-        mask,
-        query,
-        offset,
-        limit,
-        valid,
-        lang,
     }
 }

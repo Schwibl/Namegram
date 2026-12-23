@@ -57,7 +57,7 @@
   }
 }
 
-.app-shell:has(.card-filter:focus-within) .tray__input,
-.app-shell:has(#name-input:focus) .tray__input {
-  border-bottom-color: color-mix(in srgb, var(--line-strong) 55%, transparent);
+.app-shell:has(.card-filter:focus-within) .tray,
+.app-shell:has(#name-input:focus) .tray {
+  opacity: 0.55;
 }

@@ -77,4 +77,4 @@ def pack_dict(lang, alphabet, groups):
 
 
 def sort_words(items):
-    return sorted(items, key=lambda item: (-len(item[0]), item[1], item[0]))
+    return sorted(items, key=lambda item: (item[1], -len(item[0]), item[0]))

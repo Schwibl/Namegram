@@ -53,7 +53,12 @@ def build_en(cache):
             if not en_ok(lemma) or skip_en(lemma) or lemma not in freq or lemma in seen:
                 continue
             seen.add(lemma)
-            forms = en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc)
+            forms = {
+                slot: form
+                for slot, form in en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc).items()
+                if en_ok(form) or form == lemma
+            }
+            forms[0] = lemma
             chosen.append((lemma, freq[lemma], 0, forms))
         groups.append(sort_words(chosen))
     groups.append(sort_words(prep_group(EN_PREPS, EN_ALPHA, freq, False)))

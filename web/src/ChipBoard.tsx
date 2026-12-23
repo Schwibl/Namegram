@@ -1,6 +1,8 @@
 import type { MouseEvent } from "react";
 import { CatCard } from "./CatCard";
+import type { CardLoad } from "./board";
 import type { Copy } from "./copy";
+import { compactCount } from "./format";
 import type { BoardCat, CardQueries } from "./sentence";
 import type { Lang, WordsResponse } from "./types";
 
@@ -10,10 +12,12 @@ export function ChipBoard(props: {
   lang: Lang;
   tab: BoardCat;
   queries: CardQueries;
+  loads: Record<BoardCat, CardLoad>;
   onTab: (tab: BoardCat) => void;
   onQuery: (cat: BoardCat, value: string) => void;
   onPick: (word: string, cat: BoardCat, event: MouseEvent<HTMLButtonElement>) => void;
-  onMore: () => void;
+  onNeedMore: (cat: BoardCat) => void;
+  onRetry: (cat: BoardCat) => void;
 }) {
   if (!props.words) return null;
   const groups = [
@@ -36,7 +40,7 @@ export function ChipBoard(props: {
             onClick={() => props.onTab(item.key)}
           >
             <span>{item.short}</span>
-            <span className="cat-tab__count">{item.group.available}</span>
+            <span className="cat-tab__count">{compactCount(item.group.unfilteredTotal || item.group.available)}</span>
           </button>
         ))}
       </div>
@@ -51,9 +55,12 @@ export function ChipBoard(props: {
             copy={props.copy}
             lang={props.lang}
             hidden={props.tab !== item.key}
+            loading={props.loads[item.key].loading}
+            error={props.loads[item.key].error}
             onQuery={(value) => props.onQuery(item.key, value)}
             onPick={props.onPick}
-            onMore={props.onMore}
+            onNeedMore={() => props.onNeedMore(item.key)}
+            onRetry={() => props.onRetry(item.key)}
           />
         ))}
       </section>

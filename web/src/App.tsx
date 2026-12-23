@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { fetchHealth, fetchMorph, fetchWords } from "./api";
+import { fetchHealth, fetchMorph } from "./api";
 import { ChipBoard } from "./ChipBoard";
 import { copyFor } from "./copy";
 import { Finale } from "./Finale";
@@ -13,7 +13,8 @@ import { LetterRack } from "./LetterRack";
 import { emptyQueries, usedText, type BoardCat, type CardQueries, type Placed } from "./sentence";
 import { TopBar } from "./TopBar";
 import { Tray } from "./Tray";
-import type { Lang, MorphTarget, WordsResponse } from "./types";
+import { useBoard } from "./useBoard";
+import type { Lang, MorphTarget } from "./types";
 
 const CAT_COLOR: Record<BoardCat | "morph" | "typed", string> = {
   noun: "#FF6B2C", verb: "#00D4B8", adj: "#FFD22B", prep: "#84A6FF", morph: "#FF4D8D", typed: "#F6F3EA",
@@ -25,10 +26,7 @@ export function App() {
   const [placed, setPlaced] = useState<Placed[]>([]);
   const [draft, setDraft] = useState("");
   const [queries, setQueries] = useState<CardQueries>(emptyQueries);
-  const [limit, setLimit] = useState(48);
   const [tab, setTab] = useState<BoardCat>("noun");
-  const [words, setWords] = useState<WordsResponse | null>(null);
-  const [elapsedUs, setElapsedUs] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState("");
@@ -43,6 +41,9 @@ export function App() {
   const complete = local.totalLetters > 0 && local.valid && local.remainingLetters === 0 && placed.length + (draft ? 1 : 0) > 0;
   const heat = heatLevel(local.totalLetters - local.remainingLetters, local.totalLetters, local.remainingLetters);
   const reduced = typeof window !== "undefined" && prefersReducedMotion();
+  const board = useBoard({ name, lang, sentence, queries, target });
+  const words = board.words;
+  const elapsedUs = board.elapsedUs;
 
   useEffect(() => {
     if (canvasRef.current) bindCanvas(canvasRef.current);
@@ -52,15 +53,7 @@ export function App() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  useEffect(() => {
-    if (!name.trim()) { setWords(null); return; }
-    const handle = window.setTimeout(() => {
-      fetchWords({ name, lang, usedText: sentence, queries, offset: 0, limit, target })
-        .then((payload) => { setWords(payload); setElapsedUs(payload.elapsedUs); setTick((value) => value + 1); })
-        .catch(() => undefined);
-    }, 80);
-    return () => window.clearTimeout(handle);
-  }, [name, lang, sentence, queries, limit, target]);
+  useEffect(() => { if (elapsedUs !== null) setTick((value) => value + 1); }, [elapsedUs, words]);
 
   useEffect(() => {
     if (!name.trim()) return;
@@ -117,7 +110,6 @@ export function App() {
     setError("");
     setTarget(undefined);
     setQueries(emptyQueries());
-    setLimit(48);
   }
 
   return (
@@ -135,7 +127,7 @@ export function App() {
         <Tray copy={copy} name={name} lang={lang} placed={placed} draft={draft} heat={heat} blocked={blocked} error={error} onDraft={setDraft} onCommitDraft={commitDraft} onBlock={flashBlock} onRemove={(index) => { const gone = placed[index]; normalizeLetters(gone.text, lang).forEach((letter) => pulseTile(letter, "is-refund")); setPlaced(placed.filter((_, i) => i !== index)); takeSentenceFocus(); }} onUndo={() => { if (draft) setDraft(""); else setPlaced(placed.slice(0, -1)); takeSentenceFocus(); }} onClear={() => { setPlaced([]); setDraft(""); takeSentenceFocus(); }} />
         <div className="cards-slot">
           {morphOff && <p className="note">{copy.morphOff}</p>}
-          <ChipBoard words={words} copy={copy} lang={lang} tab={tab} queries={queries} onTab={(next) => { setTab(next); takeSentenceFocus(); }} onQuery={(cat, value) => { setQueries((current) => ({ ...current, [cat]: value })); setLimit(48); }} onPick={pickWord} onMore={() => setLimit((value) => value + 48)} />
+          <ChipBoard words={words} copy={copy} lang={lang} tab={tab} queries={queries} loads={board.loads} onTab={(next) => { setTab(next); takeSentenceFocus(); }} onQuery={(cat, value) => { setQueries((current) => ({ ...current, [cat]: value })); }} onPick={pickWord} onNeedMore={(cat) => board.loadMore(cat)} onRetry={(cat) => board.loadMore(cat, true)} />
         </div>
       </main>
       <div className="sr-only" aria-live="polite">{complete ? copy.liveWin : copy.left(local.remainingLetters)}</div>

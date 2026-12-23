@@ -9,45 +9,12 @@ use crate::lang::Lang;
 use crate::limit::allow_morph;
 use crate::lookup::{WordsQuery, default_limit, find_words};
 use crate::morph::{MorphRequest, MorphResult, RemainIn, morph_configured, morph_model};
-use crate::target::MorphTarget;
 use crate::validate::validate_text;
 
 const MAX_NAME: usize = 80;
 const MAX_TEXT: usize = 240;
 
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct WordsBody {
-    pub name: String,
-    pub lang: String,
-    #[serde(default)]
-    pub used_text: String,
-    #[serde(default)]
-    pub query: String,
-    #[serde(default)]
-    pub query_nouns: String,
-    #[serde(default)]
-    pub query_verbs: String,
-    #[serde(default)]
-    pub query_adjectives: String,
-    #[serde(default)]
-    pub query_prepositions: String,
-    #[serde(default)]
-    pub offset: usize,
-    #[serde(default)]
-    pub limit: Option<usize>,
-    #[serde(default)]
-    pub target: Option<MorphTarget>,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ValidateBody {
-    pub name: String,
-    pub lang: String,
-    #[serde(default)]
-    pub text: String,
-}
+pub use crate::body::{ValidateBody, WordsBody};
 
 pub fn health_payload() -> Value {
     json!({
@@ -66,11 +33,18 @@ pub fn words_payload(body: WordsBody) -> Result<Value, String> {
     reject_len(&body.query_verbs, 32)?;
     reject_len(&body.query_adjectives, 32)?;
     reject_len(&body.query_prepositions, 32)?;
+    reject_len(&body.q, 32)?;
+    reject_len(&body.pos, 8)?;
+    let query = if body.q.is_empty() {
+        &body.query
+    } else {
+        &body.q
+    };
     let result = find_words(WordsQuery {
         name: &body.name,
         lang,
         used_text: &body.used_text,
-        query: &body.query,
+        query,
         queries: crate::lookup::GroupQueries {
             nouns: &body.query_nouns,
             verbs: &body.query_verbs,
@@ -79,6 +53,19 @@ pub fn words_payload(body: WordsBody) -> Result<Value, String> {
         },
         offset: body.offset,
         limit: body.limit.unwrap_or_else(default_limit),
+        offsets: crate::lookup::GroupPages {
+            nouns: body.offset_nouns,
+            verbs: body.offset_verbs,
+            adjectives: body.offset_adjectives,
+            prepositions: body.offset_prepositions,
+        },
+        limits: crate::lookup::GroupPages {
+            nouns: body.limit_nouns,
+            verbs: body.limit_verbs,
+            adjectives: body.limit_adjectives,
+            prepositions: body.limit_prepositions,
+        },
+        pos: &body.pos,
         target: body.target,
     });
     serde_json::to_value(result).map_err(|err| err.to_string())

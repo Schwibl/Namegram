@@ -1,14 +1,15 @@
 use serde::Serialize;
 
 use crate::budget::Budget;
-use crate::collect::{collect, fold_query, make_ctx, mask_of, pick_query};
+use crate::collect::{fold_query, mask_of, pick_query};
 use crate::dict::{dictionary, dictionary_size};
 use crate::heuristic::heuristic_target;
 use crate::lang::Lang;
+use crate::page::{PageReq, page, page_limit, page_offset};
 use crate::target::MorphTarget;
 
-const DEFAULT_LIMIT: usize = 48;
-const MAX_LIMIT: usize = 80;
+const DEFAULT_LIMIT: usize = 120;
+const MAX_LIMIT: usize = 200;
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Chip {
@@ -17,12 +18,16 @@ pub struct Chip {
 }
 
 #[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WordGroup {
     pub items: Vec<Chip>,
     pub total: usize,
     pub available: usize,
+    pub unfiltered_total: usize,
     pub offset: usize,
     pub limit: usize,
+    pub next_offset: usize,
+    pub has_more: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -38,6 +43,7 @@ pub struct WordsResult {
     pub dictionary_size: usize,
     pub yo_folded: bool,
     pub valid: bool,
+    pub browse: bool,
     pub target: MorphTarget,
 }
 
@@ -64,6 +70,13 @@ pub struct GroupQueries<'a> {
     pub prepositions: &'a str,
 }
 
+pub struct GroupPages {
+    pub nouns: usize,
+    pub verbs: usize,
+    pub adjectives: usize,
+    pub prepositions: usize,
+}
+
 pub struct WordsQuery<'a> {
     pub name: &'a str,
     pub lang: Lang,
@@ -72,79 +85,82 @@ pub struct WordsQuery<'a> {
     pub queries: GroupQueries<'a>,
     pub offset: usize,
     pub limit: usize,
+    pub offsets: GroupPages,
+    pub limits: GroupPages,
+    pub pos: &'a str,
     pub target: Option<MorphTarget>,
 }
 
 pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
     let started = std::time::Instant::now();
+    let browse = input.name.trim().is_empty();
     let mut budget = Budget::from_name(input.name, input.lang);
     let excess = budget.apply_used(input.used_text);
-    let valid = excess.is_empty() && budget.total_letters() > 0;
+    let valid = browse || (excess.is_empty() && budget.total_letters() > 0);
     let remaining = budget.remaining_counts();
     let mask = mask_of(&remaining);
     let dict = dictionary(input.lang);
-    let limit = input.limit.clamp(1, MAX_LIMIT);
     let target = input
         .target
         .unwrap_or_else(|| heuristic_target(input.lang, input.used_text));
     let ru = input.lang == Lang::Ru;
     let fallback = fold_query(input.query, input.lang);
-    let nouns_q = pick_query(input.queries.nouns, &fallback, input.lang);
-    let verbs_q = pick_query(input.queries.verbs, &fallback, input.lang);
-    let adj_q = pick_query(input.queries.adjectives, &fallback, input.lang);
-    let prep_q = pick_query(input.queries.prepositions, &fallback, input.lang);
-    let nouns = collect(
-        &dict.nouns,
-        target.noun_slot(ru),
-        &make_ctx(
-            &remaining,
-            mask,
-            &nouns_q,
-            input.offset,
-            limit,
-            valid,
-            input.lang,
-        ),
-    );
-    let verbs = collect(
-        &dict.verbs,
-        target.verb_slot(ru),
-        &make_ctx(
-            &remaining,
-            mask,
-            &verbs_q,
-            input.offset,
-            limit,
-            valid,
-            input.lang,
-        ),
-    );
-    let adjectives = collect(
-        &dict.adjectives,
-        target.adj_slot(ru),
-        &make_ctx(
-            &remaining,
-            mask,
-            &adj_q,
-            input.offset,
-            limit,
-            valid,
-            input.lang,
-        ),
-    );
-    let prepositions = collect(
-        &dict.prepositions,
-        0,
-        &make_ctx(
-            &remaining,
-            mask,
-            &prep_q,
-            input.offset,
-            limit,
-            valid,
-            input.lang,
-        ),
-    );
+    let nouns = page(PageReq {
+        entries: &dict.nouns,
+        slot: target.noun_slot(ru),
+        query: pick_query(input.queries.nouns, &fallback, input.lang),
+        offset: page_offset(input.offsets.nouns, input.offset),
+        limit: page_limit(input.limits.nouns, input.limit, MAX_LIMIT),
+        pos: input.pos,
+        want: "noun",
+        remaining: &remaining,
+        mask,
+        browse,
+        valid,
+        lang: input.lang,
+    });
+    let verbs = page(PageReq {
+        entries: &dict.verbs,
+        slot: target.verb_slot(ru),
+        query: pick_query(input.queries.verbs, &fallback, input.lang),
+        offset: page_offset(input.offsets.verbs, input.offset),
+        limit: page_limit(input.limits.verbs, input.limit, MAX_LIMIT),
+        pos: input.pos,
+        want: "verb",
+        remaining: &remaining,
+        mask,
+        browse,
+        valid,
+        lang: input.lang,
+    });
+    let adjectives = page(PageReq {
+        entries: &dict.adjectives,
+        slot: target.adj_slot(ru),
+        query: pick_query(input.queries.adjectives, &fallback, input.lang),
+        offset: page_offset(input.offsets.adjectives, input.offset),
+        limit: page_limit(input.limits.adjectives, input.limit, MAX_LIMIT),
+        pos: input.pos,
+        want: "adj",
+        remaining: &remaining,
+        mask,
+        browse,
+        valid,
+        lang: input.lang,
+    });
+    let prepositions = page(PageReq {
+        entries: &dict.prepositions,
+        slot: 0,
+        query: pick_query(input.queries.prepositions, &fallback, input.lang),
+        offset: page_offset(input.offsets.prepositions, input.offset),
+        limit: page_limit(input.limits.prepositions, input.limit, MAX_LIMIT),
+        pos: input.pos,
+        want: "prep",
+        remaining: &remaining,
+        mask,
+        browse,
+        valid,
+        lang: input.lang,
+    });
     WordsResult {
         remaining: budget.tiles(),
         remaining_letters: budget.remaining_letters(),
@@ -166,6 +182,7 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
         dictionary_size: dictionary_size(input.lang),
         yo_folded: budget.yo_folded,
         valid,
+        browse,
         target,
     }
 }
@@ -174,11 +191,4 @@ pub fn default_limit() -> usize {
     DEFAULT_LIMIT
 }
 
-pub fn empty_queries() -> GroupQueries<'static> {
-    GroupQueries {
-        nouns: "",
-        verbs: "",
-        adjectives: "",
-        prepositions: "",
-    }
-}
+pub use crate::page::{empty_pages, empty_queries};

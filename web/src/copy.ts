@@ -22,6 +22,8 @@ export type Copy = {
   noMatches: string;
   clearFilter: string;
   loadMore: string;
+  retry: string;
+  loading: string;
   remaining: string;
   speed: string;
   left: (n: number) => string;
@@ -66,6 +68,8 @@ const EN: Copy = {
   noMatches: "No matches",
   clearFilter: "Clear filter",
   loadMore: "Load more",
+  retry: "Retry",
+  loading: "Loading",
   remaining: "Remaining letters",
   speed: "Rust lookup",
   left: (n) => `${n} left`,
@@ -110,6 +114,8 @@ const RU: Copy = {
   noMatches: "Ничего не найдено",
   clearFilter: "Сбросить фильтр",
   loadMore: "Ещё слова",
+  retry: "Повтор",
+  loading: "Загрузка",
   remaining: "Осталось букв",
   speed: "Поиск Rust",
   left: (n) => `Осталось: ${n}`,

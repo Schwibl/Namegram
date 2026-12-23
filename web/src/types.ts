@@ -15,8 +15,11 @@ export type WordGroup = {
   items: Chip[];
   total: number;
   available: number;
+  unfilteredTotal: number;
   offset: number;
   limit: number;
+  nextOffset: number;
+  hasMore: boolean;
 };
 
 export type SlotTarget = {
@@ -54,6 +57,7 @@ export type WordsResponse = {
   dictionarySize: number;
   yoFolded: boolean;
   valid: boolean;
+  browse: boolean;
   target: MorphTarget;
 };
 

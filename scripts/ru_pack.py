@@ -68,6 +68,7 @@ ADJ_SLOTS = {
     "short_f": 26,
     "short_n": 27,
     "short_pl": 28,
+    "superlative": 29,
 }
 
 

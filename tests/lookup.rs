@@ -1,5 +1,5 @@
 use namegram::lang::Lang;
-use namegram::lookup::{WordsQuery, empty_queries, find_words};
+use namegram::lookup::{WordsQuery, empty_pages, empty_queries, find_words};
 use namegram::validate::validate_text;
 
 #[test]
@@ -11,6 +11,9 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
         query: "",
         queries: empty_queries(),
         offset: 0,
+        offsets: empty_pages(),
+        limits: empty_pages(),
+        pos: "",
         limit: 8,
         target: None,
     });
@@ -21,6 +24,9 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
         query: "",
         queries: empty_queries(),
         offset: 0,
+        offsets: empty_pages(),
+        limits: empty_pages(),
+        pos: "",
         limit: 48,
         target: None,
     });
@@ -36,6 +42,9 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
         query: "",
         queries: empty_queries(),
         offset: 0,
+        offsets: empty_pages(),
+        limits: empty_pages(),
+        pos: "",
         limit: 48,
         target: None,
     });
@@ -68,6 +77,9 @@ fn russian_dictionary_finds_words_for_ruslan_ershov() {
         query: "",
         queries: empty_queries(),
         offset: 0,
+        offsets: empty_pages(),
+        limits: empty_pages(),
+        pos: "",
         limit: 48,
         target: None,
     });
@@ -86,6 +98,9 @@ fn used_text_consumes_letters_and_refilters() {
         query: "",
         queries: empty_queries(),
         offset: 0,
+        offsets: empty_pages(),
+        limits: empty_pages(),
+        pos: "",
         limit: 48,
         target: None,
     });
@@ -97,6 +112,9 @@ fn used_text_consumes_letters_and_refilters() {
         query: "",
         queries: empty_queries(),
         offset: 0,
+        offsets: empty_pages(),
+        limits: empty_pages(),
+        pos: "",
         limit: 48,
         target: None,
     });

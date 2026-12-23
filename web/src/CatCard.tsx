@@ -3,6 +3,7 @@ import { CardScroll } from "./CardScroll";
 import type { Copy } from "./copy";
 import { filterPlaceholder } from "./copy";
 import { takeSentenceFocus } from "./focus";
+import { formatCount } from "./format";
 import { displayWord, type BoardCat } from "./sentence";
 import type { Chip, Lang, WordGroup } from "./types";
 
@@ -14,13 +15,18 @@ export function CatCard(props: {
   copy: Copy;
   lang: Lang;
   hidden: boolean;
+  loading: boolean;
+  error: boolean;
   onQuery: (value: string) => void;
   onPick: (word: string, cat: BoardCat, event: MouseEvent<HTMLButtonElement>) => void;
-  onMore: () => void;
+  onNeedMore: () => void;
+  onRetry: () => void;
 }) {
   const filtering = props.query.trim().length > 0;
-  const count = filtering ? `${props.group.total}/${props.group.available}` : `${props.group.available}`;
-  const more = props.group.items.length < props.group.total;
+  const pool = props.group.unfilteredTotal || props.group.available;
+  const count = filtering
+    ? `${formatCount(props.group.total)}/${formatCount(pool)}`
+    : formatCount(pool);
   return (
     <section className={`cat-card ${props.hidden ? "is-hidden-mobile" : ""}`} data-cat={props.cat}>
       <div className="cat-card__head">
@@ -60,8 +66,14 @@ export function CatCard(props: {
           )}
         </div>
       </div>
-      <CardScroll watch={`${props.query}:${props.group.items.length}:${props.group.total}`}>
-        {filtering && props.group.items.length === 0 ? (
+      <CardScroll
+        watch={`${props.query}:${props.group.items.length}:${props.group.total}`}
+        resetKey={`${props.lang}:${props.query}:${props.group.unfilteredTotal}`}
+        hasMore={props.group.hasMore}
+        loading={props.loading}
+        onNeedMore={props.onNeedMore}
+      >
+        {filtering && props.group.items.length === 0 && !props.loading ? (
           <div className="card-empty">
             <p>{props.copy.noMatches}</p>
             <button
@@ -88,9 +100,10 @@ export function CatCard(props: {
             ))}
           </div>
         )}
-        {more && (
-          <button type="button" className="btn more-btn" onClick={props.onMore}>
-            {props.copy.loadMore}
+        {props.loading && <div className="card-load" aria-label={props.copy.loading} />}
+        {props.error && (
+          <button type="button" className="btn retry-pill" onClick={props.onRetry}>
+            {props.copy.retry}
           </button>
         )}
       </CardScroll>

@@ -1,13 +1,14 @@
 import type { HealthResponse, Lang, MorphResponse, MorphTarget, WordsResponse } from "./types";
-import type { CardQueries } from "./sentence";
+import type { BoardCat, CardQueries } from "./sentence";
 
 const morphCache = new Map<string, MorphResponse>();
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(path, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
   if (!response.ok) {
     throw new Error("request failed");
@@ -24,22 +25,34 @@ export function fetchWords(input: {
   lang: Lang;
   usedText: string;
   queries: CardQueries;
-  offset: number;
+  offset?: number;
   limit: number;
+  pos?: BoardCat;
+  offsets?: Partial<Record<BoardCat, number>>;
   target?: MorphTarget;
+  signal?: AbortSignal;
 }): Promise<WordsResponse> {
-  return post<WordsResponse>("/api/words", {
-    name: input.name,
-    lang: input.lang,
-    usedText: input.usedText,
-    queryNouns: input.queries.noun,
-    queryVerbs: input.queries.verb,
-    queryAdjectives: input.queries.adj,
-    queryPrepositions: input.queries.prep,
-    offset: input.offset,
-    limit: input.limit,
-    target: input.target,
-  });
+  return post<WordsResponse>(
+    "/api/words",
+    {
+      name: input.name,
+      lang: input.lang,
+      usedText: input.usedText,
+      queryNouns: input.queries.noun,
+      queryVerbs: input.queries.verb,
+      queryAdjectives: input.queries.adj,
+      queryPrepositions: input.queries.prep,
+      offset: input.offset ?? 0,
+      limit: input.limit,
+      offsetNouns: input.offsets?.noun ?? 0,
+      offsetVerbs: input.offsets?.verb ?? 0,
+      offsetAdjectives: input.offsets?.adj ?? 0,
+      offsetPrepositions: input.offsets?.prep ?? 0,
+      pos: input.pos ?? "",
+      target: input.target,
+    },
+    input.signal,
+  );
 }
 
 export async function fetchMorph(input: { lang: Lang; sentence: string }): Promise<MorphResponse> {
