@@ -46,6 +46,8 @@ Russian uses OpenRussian (CC BY-SA 4.0), curated with the MIT FrequencyWords lis
 
 Full attribution is in `NOTICE.md`. Rebuild with `python3 scripts/build_dicts.py`.
 
+Arcade meme VFX credits are in `CREDITS.md`.
+
 ## Environment
 
 * `GEMINI_API_KEY` enables morphology. If it is unset, `/api/morph` returns `configured: false` and the game stays playable.

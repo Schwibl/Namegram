@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from "./motion";
+import { playFinaleMemes } from "./memeFx";
 import { spawnConfetti } from "./particles";
 
 export function playFinale(tray: HTMLElement | null): void {
@@ -15,6 +16,7 @@ export function playFinale(tray: HTMLElement | null): void {
     sweep.classList.add("is-playing");
   }
   window.setTimeout(() => spawnConfetti(rect), 80);
+  playFinaleMemes();
 }
 
 function placeShock(id: string, x: number, y: number): void {

@@ -15,6 +15,7 @@ import "./styles/shuffle-fx.css";
 import "./styles/victory.css";
 import "./styles/name-gate.css";
 import "./fx/fx.css";
+import "./styles/meme-fx.css";
 
 const root = document.getElementById("root");
 if (root) {

@@ -14,6 +14,8 @@ import { NameGate } from "./NameGate";
 import { emptyQueries, usedText, type BoardCat, type CardQueries, type Placed } from "./sentence";
 import { namePrompt, pickSampleName } from "./sampleNames";
 import { playAllShuffle, playCardShuffle } from "./fx/shuffleFx";
+import { playPickMeme } from "./fx/memeFx";
+import { preloadVfx } from "./fx/vfxAssets";
 import { TopBar } from "./TopBar";
 import { Tray } from "./Tray";
 import { useBoard } from "./useBoard";
@@ -67,6 +69,7 @@ export function App() {
     const onResize = () => resizeCanvas();
     window.addEventListener("resize", onResize);
     fetchHealth().catch(() => undefined);
+    preloadVfx();
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
@@ -107,6 +110,7 @@ export function App() {
     letters.forEach((letter) => pulseTile(letter, "is-squish"));
     flyLetters(letters, document.getElementById("tray"), CAT_COLOR[cat]);
     spawnSparks(event.clientX, event.clientY, CAT_COLOR[cat], 14);
+    playPickMeme(event.clientX, event.clientY, CAT_COLOR[cat]);
     setPlaced(nextPlaced);
     setDraft("");
     setError("");

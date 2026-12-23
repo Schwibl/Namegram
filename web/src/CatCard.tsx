@@ -7,6 +7,8 @@ import { formatCount } from "./format";
 import { displayWord, type BoardCat } from "./sentence";
 import { ShuffleIcon } from "./ShuffleIcon";
 import { shuffleLabel } from "./copy";
+import { insertedCount, sanitizeFilter } from "./filterQuery";
+import { playFilterMeme } from "./fx/memeFx";
 import type { Chip, Lang, WordGroup } from "./types";
 
 export function CatCard(props: {
@@ -59,7 +61,35 @@ export function CatCard(props: {
             placeholder={filterPlaceholder(props.copy, props.cat)}
             autoComplete="off"
             spellCheck={false}
-            onChange={(event) => props.onQuery(event.target.value)}
+            onBeforeInput={(event) => {
+              const data = (event.nativeEvent as InputEvent).data;
+              if (!data) return;
+              const clean = sanitizeFilter(data, props.lang);
+              if (clean === data) return;
+              event.preventDefault();
+              if (!clean) return;
+              const input = event.currentTarget;
+              const start = input.selectionStart ?? props.query.length;
+              const end = input.selectionEnd ?? props.query.length;
+              const next = sanitizeFilter(`${props.query.slice(0, start)}${clean}${props.query.slice(end)}`, props.lang);
+              props.onQuery(next);
+              playFilterMeme(input);
+            }}
+            onChange={(event) => {
+              const next = sanitizeFilter(event.target.value, props.lang);
+              if (insertedCount(props.query, next) > 0) playFilterMeme(event.currentTarget);
+              props.onQuery(next);
+            }}
+            onPaste={(event) => {
+              event.preventDefault();
+              const input = event.currentTarget;
+              const start = input.selectionStart ?? props.query.length;
+              const end = input.selectionEnd ?? props.query.length;
+              const text = event.clipboardData.getData("text");
+              const next = sanitizeFilter(`${props.query.slice(0, start)}${text}${props.query.slice(end)}`, props.lang);
+              if (next.length > props.query.length - (end - start)) playFilterMeme(input);
+              props.onQuery(next);
+            }}
             onKeyDown={(event) => {
               if (event.key !== "Escape") return;
               event.preventDefault();

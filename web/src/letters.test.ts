@@ -31,4 +31,13 @@ describe("letter budget", () => {
     expect(appendWord("", "sun")).toBe("sun ");
     expect(appendWord("sun ", "run")).toBe("sun run ");
   });
+
+  it("keeps punctuation without spending letters", () => {
+    const filtered = filterIncoming("Ada", "", "Ada!", "en");
+    expect(filtered.accepted).toBe("Ada!");
+    expect(filtered.blocked).toBe(false);
+    const state = applyUsed("Ada", "Ada!", "en");
+    expect(state.valid).toBe(true);
+    expect(state.remainingLetters).toBe(0);
+  });
 });

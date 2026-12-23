@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from "./motion";
+import { playShuffleMemes } from "./memeFx";
 import { spawnBurst, spawnSparks } from "./particles";
 import type { BoardCat } from "../sentence";
 
@@ -71,6 +72,7 @@ export function playCardShuffle(button: HTMLElement, cat: BoardCat): void {
   const { x, y } = originOf(button);
   ring(x, y, CAT_COLOR[cat], 0, 72);
   spawnSparks(x, y, CAT_COLOR[cat], 16);
+  playShuffleMemes(x, y, false);
 }
 
 export function playAllShuffle(button: HTMLElement): void {
@@ -85,6 +87,7 @@ export function playAllShuffle(button: HTMLElement): void {
   const { x, y } = originOf(button);
   ALL_COLORS.forEach((color, index) => ring(x, y, color, index * 40, 88 + index * 18));
   spawnBurst(x, y, ALL_COLORS, 56);
+  playShuffleMemes(x, y, true);
   document.querySelectorAll<HTMLElement>(".cat-card").forEach((card) => {
     const cat = card.dataset.cat as BoardCat | undefined;
     if (!cat) return;

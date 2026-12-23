@@ -182,7 +182,8 @@
 }
 
 @media (min-width: 960px) and (max-height: 639px) {
-  .cards-grid { grid-template-rows: repeat(2, minmax(220px, auto)); }
+  .cards-grid { grid-template-rows: repeat(2, 240px); }
+  .cat-card { height: 240px; max-height: 240px; }
 }
 
 @media (max-width: 959px) {
