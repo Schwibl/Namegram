@@ -38,4 +38,12 @@ describe("anagram letter mapping", () => {
     expect(new Set(mapped.pairs.map((pair) => pair.sourceIndex)).size).toBe(6);
     expect(mapped.dest[5]?.ch).toBe(" ");
   });
+
+  it("leaves unmatched destination letters without a source pair", () => {
+    const mapped = mapAnagramLetters("Ada", "adam", "en");
+    expect(mapped.pairs).toHaveLength(3);
+    const paired = new Set(mapped.pairs.map((pair) => pair.destIndex));
+    const unmatched = mapped.dest.flatMap((glyph, index) => (glyph.letter && !paired.has(index) ? [glyph.ch] : []));
+    expect(unmatched).toEqual(["m"]);
+  });
 });

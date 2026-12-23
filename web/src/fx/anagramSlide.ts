@@ -78,7 +78,7 @@ export async function playAnagramSlide(
       const dx = center(end).x - center(start).x;
       const dy = center(end).y - center(start).y;
       const tilt = order % 2 === 0 ? 12 : -12;
-      const scale = Math.max(end.height / Math.max(start.height, 1), 1);
+      const scale = end.height / Math.max(start.height, 1);
       const animation = copy.animate(
         [
           { transform: "translate(0, 0) scale(1) rotate(0deg)", opacity: 1 },

@@ -1,5 +1,5 @@
 import type { Lang } from "../types";
-import { mount, pick, rand } from "./memeEngine";
+import { dismissCallouts, mount, pick, rand } from "./memeEngine";
 
 const EN_CALLOUTS = [
   "NO SCOPE",
@@ -23,6 +23,11 @@ export function fxLang(): Lang {
 
 export function calloutPool(lang: Lang = fxLang()): string[] {
   return lang === "ru" ? RU_CALLOUTS : EN_CALLOUTS;
+}
+
+export function spawnFinaleCallout(text: string, x: number, y: number, life = 900): void {
+  dismissCallouts();
+  spawnCallout(text, x, y, life, true);
 }
 
 export function spawnCallout(text: string, x: number, y: number, life = 1400, giant = false): void {

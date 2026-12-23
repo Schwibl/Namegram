@@ -12,15 +12,23 @@ export function VictoryAnagram(props: {
 }) {
   const sentence = sentenceFromWords(props.words);
   const mapped = useMemo(() => mapAnagramLetters(props.name, sentence, props.lang), [props.name, sentence, props.lang]);
-  const [landed, setLanded] = useState<Set<number>>(() => (props.reduced ? new Set(mapped.pairs.map((pair) => pair.destIndex)) : new Set()));
+  const matched = useMemo(() => new Set(mapped.pairs.map((pair) => pair.destIndex)), [mapped]);
+  const unmatched = useMemo(() => {
+    const open = new Set<number>();
+    mapped.dest.forEach((glyph, index) => {
+      if (glyph.letter && !matched.has(index)) open.add(index);
+    });
+    return open;
+  }, [mapped, matched]);
+  const [landed, setLanded] = useState<Set<number>>(() => (props.reduced ? new Set(mapped.dest.flatMap((glyph, index) => (glyph.letter ? [index] : []))) : new Set(unmatched)));
 
   useEffect(() => {
-    const all = new Set(mapped.pairs.map((pair) => pair.destIndex));
+    const all = new Set(mapped.dest.flatMap((glyph, index) => (glyph.letter ? [index] : [])));
     if (props.reduced) {
       setLanded(all);
       return;
     }
-    setLanded(new Set());
+    setLanded(new Set(unmatched));
     const root = document.querySelector(".victory.is-open");
     if (!(root instanceof HTMLElement)) return;
     void playAnagramSlide(root, mapped.pairs, (destIndex) => {
@@ -31,7 +39,7 @@ export function VictoryAnagram(props: {
       });
     });
     return () => cancelAnagramSlide();
-  }, [mapped, props.reduced, props.replayKey]);
+  }, [mapped, unmatched, props.reduced, props.replayKey]);
 
   return (
     <div className="victory-anagram">
@@ -49,7 +57,7 @@ export function VictoryAnagram(props: {
       </p>
       <h2 className="victory__sentence victory-anagram__sentence" id="victory-title">
         {mapped.dest.map((glyph, index) => {
-          const solid = !glyph.letter || props.reduced || landed.has(index);
+          const solid = !glyph.letter || props.reduced || landed.has(index) || unmatched.has(index);
           return (
             <span
               key={`dst-${index}`}

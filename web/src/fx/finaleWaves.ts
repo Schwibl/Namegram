@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from "./motion";
 import { spawnConfetti, spawnSparks } from "./particles";
-import { finaleCallout, spawnCallout } from "./memeCallouts";
+import { finaleCallout, spawnFinaleCallout } from "./memeCallouts";
 import { burstStickers, hitmarker, isMobile, pick, rand, sticker } from "./memeEngine";
 import { flashOverlay, pulseStrobe, shakeScreen } from "./memeShake";
 import { FINALE_STICKERS, LAUGH } from "./vfxAssets";
@@ -68,7 +68,7 @@ function wave1(tray: DOMRect | null): void {
     [w * 0.5, h * 0.12],
   ];
   marks.forEach(([mx, my], index) => hitmarker(mx, my, index === 4 ? 96 : 78));
-  spawnCallout(finaleCallout(1), w / 2, mobile ? h * 0.2 : h * 0.16, 1700, true);
+  spawnFinaleCallout(finaleCallout(1), w / 2, mobile ? h * 0.2 : h * 0.16, 900);
   spawnConfetti(tray, 180);
 }
 
@@ -81,7 +81,7 @@ function wave3(tray: DOMRect | null): void {
   spray(14, 1500);
   sticker(LAUGH, rand(window.innerWidth * 0.25, window.innerWidth * 0.75), window.innerHeight * 0.2, mobile ? 160 : 220, false, 1500);
   spawnConfetti(tray, 120);
-  spawnCallout(finaleCallout(3), window.innerWidth / 2, window.innerHeight * 0.18, 1500, true);
+  spawnFinaleCallout(finaleCallout(3), window.innerWidth / 2, window.innerHeight * 0.18, 700);
 }
 
 function wave4(): void {
@@ -97,7 +97,7 @@ function wave4(): void {
     240,
   );
   spawnSparks(window.innerWidth / 2, window.innerHeight * 0.3, "#FF4D8D", 48);
-  spawnCallout(finaleCallout(4), window.innerWidth / 2, window.innerHeight * 0.32, 1600, true);
+  spawnFinaleCallout(finaleCallout(4), window.innerWidth / 2, window.innerHeight * 0.32, 900);
 }
 
 export function startFinaleWaves(tray: DOMRect | null): void {

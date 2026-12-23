@@ -23,7 +23,7 @@
   gap: 2px 4px;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(24px, 4.6vw, 42px);
+  font-size: clamp(32px, 6.8vw, 66px);
   line-height: 1.15;
   color: #f6f3ea;
   text-shadow: 0 0 16px rgba(255, 210, 43, 0.45);
@@ -46,6 +46,7 @@
 .victory-anagram__sentence {
   max-width: 100%;
   gap: 2px 3px;
+  font-size: clamp(24px, 4.8vw, 46px);
 }
 
 .victory-anagram__slot {

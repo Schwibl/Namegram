@@ -117,6 +117,10 @@ export function burstStickers(
   }
 }
 
+export function dismissCallouts(): void {
+  live.filter((node) => node.classList.contains("mlg-callout")).forEach((node) => drop(node));
+}
+
 export function clearMemes(): void {
   live.splice(0).forEach((node) => {
     if (node.isConnected) node.remove();
