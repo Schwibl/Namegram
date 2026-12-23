@@ -1,6 +1,8 @@
 .victory-anagram {
   --win-name-size: clamp(26px, 5vw, 52px);
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -15,13 +17,27 @@
   overflow: visible;
 }
 
+.victory-anagram__word {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.victory-anagram__chunk {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+
 .victory-anagram__name {
   margin: 0;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2px 4px;
+  gap: 2px 8px;
   font-family: var(--font-display);
   font-weight: 900;
   font-size: var(--win-name-size);
@@ -45,8 +61,10 @@
 }
 
 .victory__sentence.victory-anagram__sentence {
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
-  gap: 2px 3px;
+  gap: 2px 8px;
   font-size: calc(var(--win-name-size) * 1.3);
 }
 
