@@ -92,6 +92,7 @@ pub async fn morph_payload(body: MorphRequest, ip: &str) -> Result<Value, String
         return Ok(json!(MorphResult {
             configured: false,
             cached: false,
+            source: "heuristic".into(),
             target: fallback,
             model: morph_model(),
         }));
@@ -101,6 +102,7 @@ pub async fn morph_payload(body: MorphRequest, ip: &str) -> Result<Value, String
         return Ok(json!(MorphResult {
             configured: true,
             cached: true,
+            source: "gemini".into(),
             target,
             model: morph_model(),
         }));
@@ -109,6 +111,7 @@ pub async fn morph_payload(body: MorphRequest, ip: &str) -> Result<Value, String
         return Ok(json!(MorphResult {
             configured: true,
             cached: false,
+            source: "heuristic".into(),
             target: fallback,
             model: morph_model(),
         }));
@@ -119,6 +122,7 @@ pub async fn morph_payload(body: MorphRequest, ip: &str) -> Result<Value, String
             Ok(json!(MorphResult {
                 configured: true,
                 cached: false,
+                source: "gemini".into(),
                 target,
                 model: morph_model(),
             }))
@@ -126,6 +130,7 @@ pub async fn morph_payload(body: MorphRequest, ip: &str) -> Result<Value, String
         Err(_) => Ok(json!(MorphResult {
             configured: true,
             cached: false,
+            source: "heuristic".into(),
             target: fallback,
             model: morph_model(),
         })),

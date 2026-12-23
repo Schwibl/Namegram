@@ -1,5 +1,8 @@
+use namegram::gemini::{morph_request_body, morph_response_schema, parse_morph_json};
 use namegram::lang::Lang;
 use namegram::morph::{RemainIn, filter_candidates};
+
+const SAMPLE: &str = r#"{"noun":{"number":"pl","case":"nom","gender":"","tense":"","person":""},"verb":{"number":"","case":"","gender":"","tense":"inf","person":""},"adj":{"number":"pl","case":"nom","gender":"","tense":"base","person":""}}"#;
 
 fn remain(pairs: &[(&str, u8)]) -> Vec<RemainIn> {
     pairs
@@ -46,4 +49,50 @@ fn duplicate_letters_need_two_tiles() {
     let raw = vec!["see".to_string(), "se".to_string()];
     let (kept, _) = filter_candidates(Lang::En, &remaining, &raw);
     assert_eq!(kept, vec!["se".to_string()]);
+}
+
+#[test]
+fn request_payload_includes_schema_and_token_budget() {
+    let body = morph_request_body(Lang::En, "two suns");
+    let config = &body["generationConfig"];
+    assert!(config["maxOutputTokens"].as_u64().unwrap() >= 256);
+    assert_eq!(config["responseMimeType"], "application/json");
+    let schema = &config["responseSchema"];
+    assert_eq!(schema, &morph_response_schema());
+    assert_eq!(schema["type"], "OBJECT");
+    for slot in ["noun", "verb", "adj"] {
+        assert_eq!(schema["properties"][slot]["type"], "OBJECT");
+        for field in ["number", "case", "gender", "tense", "person"] {
+            assert_eq!(
+                schema["properties"][slot]["properties"][field]["type"],
+                "STRING"
+            );
+        }
+    }
+    let required = schema["required"].as_array().unwrap();
+    for slot in ["noun", "verb", "adj"] {
+        assert!(required.iter().any(|item| item == slot));
+    }
+}
+
+#[test]
+fn parses_direct_json_object() {
+    let target = parse_morph_json(SAMPLE).unwrap();
+    assert_eq!(target.noun.number, "pl");
+    assert_eq!(target.verb.tense, "inf");
+}
+
+#[test]
+fn parses_single_element_array_wrapper() {
+    let wrapped = format!("[{SAMPLE}]");
+    let target = parse_morph_json(&wrapped).unwrap();
+    assert_eq!(target.noun.number, "pl");
+    assert_eq!(target.adj.tense, "base");
+}
+
+#[test]
+fn rejects_empty_array_truncated_and_malformed_json() {
+    assert!(parse_morph_json("[]").is_err());
+    assert!(parse_morph_json(r#"{"noun":{"number":"pl""#).is_err());
+    assert!(parse_morph_json("not json").is_err());
 }

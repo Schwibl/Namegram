@@ -20,6 +20,7 @@ pub struct MorphRequest {
 pub struct MorphResult {
     pub configured: bool,
     pub cached: bool,
+    pub source: String,
     pub target: MorphTarget,
     pub model: String,
 }
