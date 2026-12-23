@@ -12,8 +12,8 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     en_counts, en_size = build_en(CACHE)
     ru_counts, ru_size = build_ru(CACHE)
-    print("en nouns verbs adjectives", en_counts, "bytes", en_size)
-    print("ru nouns verbs adjectives", ru_counts, "bytes", ru_size)
+    print("en nouns verbs adjectives prepositions", en_counts, "bytes", en_size)
+    print("ru nouns verbs adjectives prepositions", ru_counts, "bytes", ru_size)
     total_en = sum(en_counts)
     total_ru = sum(ru_counts)
     if not (15000 <= total_en <= 45000 and 10000 <= total_ru <= 50000):

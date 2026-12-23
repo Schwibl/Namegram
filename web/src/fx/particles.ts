@@ -17,7 +17,7 @@ type Particle = {
   flutter: number;
 };
 
-const PALETTE = ["#FF6B2C", "#00D4B8", "#FFD22B", "#FF4D8D", "#F6F3EA"];
+const PALETTE = ["#FF6B2C", "#00D4B8", "#FFD22B", "#FF4D8D", "#F6F3EA", "#84A6FF"];
 
 let canvas: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;

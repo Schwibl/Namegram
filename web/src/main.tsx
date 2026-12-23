@@ -4,9 +4,12 @@ import { App } from "./App";
 import "./design/tokens.css";
 import "./styles/shell.css";
 import "./styles/topbar.css";
+import "./styles/topbar-sm.css";
 import "./styles/rack.css";
 import "./styles/tray.css";
 import "./styles/chips.css";
+import "./styles/scroll.css";
+import "./styles/filter.css";
 import "./styles/victory.css";
 import "./fx/fx.css";
 

@@ -1,4 +1,5 @@
 import type { Lang } from "./types";
+import type { BoardCat } from "./sentence";
 
 export type Copy = {
   title: string;
@@ -9,10 +10,17 @@ export type Copy = {
   nouns: string;
   verbs: string;
   adjectives: string;
+  prepositions: string;
   nounsShort: string;
   verbsShort: string;
   adjectivesShort: string;
-  search: string;
+  prepositionsShort: string;
+  filterNouns: string;
+  filterVerbs: string;
+  filterAdj: string;
+  filterPrep: string;
+  noMatches: string;
+  clearFilter: string;
   loadMore: string;
   remaining: string;
   speed: string;
@@ -46,10 +54,17 @@ const EN: Copy = {
   nouns: "Nouns",
   verbs: "Verbs",
   adjectives: "Adjectives",
+  prepositions: "Prepositions",
   nounsShort: "Nouns",
   verbsShort: "Verbs",
   adjectivesShort: "Adj",
-  search: "Search chips",
+  prepositionsShort: "Prep",
+  filterNouns: "Filter nouns",
+  filterVerbs: "Filter verbs",
+  filterAdj: "Filter adj",
+  filterPrep: "Filter prep",
+  noMatches: "No matches",
+  clearFilter: "Clear filter",
   loadMore: "Load more",
   remaining: "Remaining letters",
   speed: "Rust lookup",
@@ -83,10 +98,17 @@ const RU: Copy = {
   nouns: "Существительные",
   verbs: "Глаголы",
   adjectives: "Прилагательные",
+  prepositions: "Предлоги",
   nounsShort: "Сущ.",
   verbsShort: "Глаг.",
   adjectivesShort: "Прил.",
-  search: "Поиск слов",
+  prepositionsShort: "Предл.",
+  filterNouns: "Фильтр сущ.",
+  filterVerbs: "Фильтр глаг.",
+  filterAdj: "Фильтр прил.",
+  filterPrep: "Фильтр предл.",
+  noMatches: "Ничего не найдено",
+  clearFilter: "Сбросить фильтр",
   loadMore: "Ещё слова",
   remaining: "Осталось букв",
   speed: "Поиск Rust",
@@ -113,4 +135,11 @@ const RU: Copy = {
 
 export function copyFor(lang: Lang): Copy {
   return lang === "ru" ? RU : EN;
+}
+
+export function filterPlaceholder(copy: Copy, cat: BoardCat): string {
+  if (cat === "noun") return copy.filterNouns;
+  if (cat === "verb") return copy.filterVerbs;
+  if (cat === "adj") return copy.filterAdj;
+  return copy.filterPrep;
 }

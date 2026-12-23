@@ -1,15 +1,18 @@
 import type { MouseEvent } from "react";
+import { CatCard } from "./CatCard";
 import type { Copy } from "./copy";
-import { displayWord, type Cat } from "./sentence";
-import type { Chip, Lang, WordsResponse } from "./types";
+import type { BoardCat, CardQueries } from "./sentence";
+import type { Lang, WordsResponse } from "./types";
 
 export function ChipBoard(props: {
   words: WordsResponse | null;
   copy: Copy;
   lang: Lang;
-  tab: Cat;
-  onTab: (tab: Cat) => void;
-  onPick: (word: string, cat: Cat, event: MouseEvent<HTMLButtonElement>) => void;
+  tab: BoardCat;
+  queries: CardQueries;
+  onTab: (tab: BoardCat) => void;
+  onQuery: (cat: BoardCat, value: string) => void;
+  onPick: (word: string, cat: BoardCat, event: MouseEvent<HTMLButtonElement>) => void;
   onMore: () => void;
 }) {
   if (!props.words) return null;
@@ -17,12 +20,10 @@ export function ChipBoard(props: {
     { key: "noun" as const, title: props.copy.nouns, short: props.copy.nounsShort, group: props.words.groups.nouns },
     { key: "verb" as const, title: props.copy.verbs, short: props.copy.verbsShort, group: props.words.groups.verbs },
     { key: "adj" as const, title: props.copy.adjectives, short: props.copy.adjectivesShort, group: props.words.groups.adjectives },
+    { key: "prep" as const, title: props.copy.prepositions, short: props.copy.prepositionsShort, group: props.words.groups.prepositions },
   ];
-  const moreAny = groups.some((item) => item.group.items.length < item.group.total);
-  const active = groups.find((item) => item.key === props.tab) ?? groups[0];
-  const moreTab = active.group.items.length < active.group.total;
   return (
-    <>
+    <div className="cards-board">
       <div className="cat-tabs" role="tablist">
         {groups.map((item) => (
           <button
@@ -34,70 +35,28 @@ export function ChipBoard(props: {
             aria-selected={props.tab === item.key}
             onClick={() => props.onTab(item.key)}
           >
-            {item.short}
+            <span>{item.short}</span>
+            <span className="cat-tab__count">{item.group.available}</span>
           </button>
         ))}
       </div>
-      <section className="groups">
+      <section className="cards-grid">
         {groups.map((item) => (
-          <div key={item.key} className={`group ${props.tab !== item.key ? "is-hidden-mobile" : ""}`} data-cat={item.key}>
-            <div className="group__head">
-              <h2 className="group__title">
-                <span className="group__dot" aria-hidden="true" />
-                {item.title}
-              </h2>
-              <span className="group__count">{item.group.total}</span>
-            </div>
-            <div className="chip-grid">
-              {item.group.items.map((chip) => (
-                <ChipButton
-                  key={`${item.key}-${chip.lemma}-${chip.text}`}
-                  chip={chip}
-                  cat={item.key}
-                  lang={props.lang}
-                  onPick={props.onPick}
-                />
-              ))}
-            </div>
-          </div>
+          <CatCard
+            key={item.key}
+            cat={item.key}
+            title={item.title}
+            group={item.group}
+            query={props.queries[item.key]}
+            copy={props.copy}
+            lang={props.lang}
+            hidden={props.tab !== item.key}
+            onQuery={(value) => props.onQuery(item.key, value)}
+            onPick={props.onPick}
+            onMore={props.onMore}
+          />
         ))}
       </section>
-      {moreAny && (
-        <button
-          type="button"
-          className={`btn more-btn ${moreTab ? "" : "more-btn--desktop"}`}
-          onClick={props.onMore}
-        >
-          {props.copy.loadMore}
-        </button>
-      )}
-    </>
-  );
-}
-
-function ChipButton(props: {
-  chip: Chip;
-  cat: Cat;
-  lang: Lang;
-  onPick: (word: string, cat: Cat, event: MouseEvent<HTMLButtonElement>) => void;
-}) {
-  const inflected = props.chip.text !== props.chip.lemma;
-  return (
-    <button
-      type="button"
-      className="chip"
-      data-cat={props.cat}
-      data-morph={inflected ? "true" : "false"}
-      title={inflected ? props.chip.lemma : props.chip.text}
-      onClick={(event) => props.onPick(props.chip.text, props.cat, event)}
-    >
-      {inflected && (
-        <span className="chip__star" aria-hidden="true">
-          ✦
-        </span>
-      )}
-      <span>{displayWord(props.chip.text, props.lang)}</span>
-      {inflected && <span className="chip__base">← {displayWord(props.chip.lemma, props.lang)}</span>}
-    </button>
+    </div>
   );
 }

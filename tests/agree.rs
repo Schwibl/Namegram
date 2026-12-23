@@ -1,6 +1,6 @@
 use namegram::heuristic::heuristic_target;
 use namegram::lang::Lang;
-use namegram::lookup::{WordsQuery, find_words};
+use namegram::lookup::{WordsQuery, empty_queries, find_words};
 use namegram::target::MorphTarget;
 
 #[test]
@@ -27,6 +27,7 @@ fn inflected_chip_respects_letter_budget() {
         lang: Lang::Ru,
         used_text: "добрых",
         query: "люд",
+        queries: empty_queries(),
         offset: 0,
         limit: 48,
         target: Some(target),

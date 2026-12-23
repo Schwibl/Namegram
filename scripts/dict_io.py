@@ -53,7 +53,7 @@ def letter_stats(word, alphabet):
 def pack_dict(lang, alphabet, groups):
     buf = io.BytesIO()
     buf.write(b"NGRM")
-    buf.write(struct.pack("<BBH", 2, lang, len(alphabet)))
+    buf.write(struct.pack("<BBH", 3, lang, len(alphabet)))
     buf.write(alphabet.encode("utf-8"))
     for words in groups:
         buf.write(struct.pack("<I", len(words)))
@@ -66,7 +66,7 @@ def pack_dict(lang, alphabet, groups):
             packed = [
                 (slot, form)
                 for slot, form in sorted(forms.items())
-                if form and all(ch in alphabet for ch in form)
+                if form and all(ch in alphabet or ch == "-" for ch in form)
             ]
             buf.write(struct.pack("<B", len(packed)))
             for slot, form in packed:

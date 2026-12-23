@@ -27,6 +27,7 @@ pub struct Dictionary {
     pub nouns: Vec<Entry>,
     pub verbs: Vec<Entry>,
     pub adjectives: Vec<Entry>,
+    pub prepositions: Vec<Entry>,
 }
 
 static EN_DICT: OnceLock<Dictionary> = OnceLock::new();
@@ -41,7 +42,7 @@ pub fn dictionary(lang: Lang) -> &'static Dictionary {
 
 pub fn dictionary_size(lang: Lang) -> usize {
     let dict = dictionary(lang);
-    dict.nouns.len() + dict.verbs.len() + dict.adjectives.len()
+    dict.nouns.len() + dict.verbs.len() + dict.adjectives.len() + dict.prepositions.len()
 }
 
 pub fn glossary_counts() -> serde_json::Value {
@@ -57,6 +58,7 @@ fn group_counts(lang: Lang) -> serde_json::Value {
         "nouns": dict.nouns.len(),
         "verbs": dict.verbs.len(),
         "adjectives": dict.adjectives.len(),
+        "prepositions": dict.prepositions.len(),
         "total": dictionary_size(lang),
     })
 }
@@ -66,7 +68,7 @@ fn parse_dict(bytes: &[u8], expected: Lang) -> Dictionary {
     let version = bytes[4];
     let lang_id = bytes[5];
     let alpha_len = u16::from_le_bytes([bytes[6], bytes[7]]) as usize;
-    assert_eq!(version, 2);
+    assert_eq!(version, 3);
     let lang = if lang_id == 0 { Lang::En } else { Lang::Ru };
     assert_eq!(lang, expected);
     let mut offset = 8;
@@ -79,12 +81,14 @@ fn parse_dict(bytes: &[u8], expected: Lang) -> Dictionary {
     let nouns = read_group(bytes, &mut offset, lang, alpha_len);
     let verbs = read_group(bytes, &mut offset, lang, alpha_len);
     let adjectives = read_group(bytes, &mut offset, lang, alpha_len);
+    let prepositions = read_group(bytes, &mut offset, lang, alpha_len);
     Dictionary {
         lang,
         alphabet,
         nouns,
         verbs,
         adjectives,
+        prepositions,
     }
 }
 

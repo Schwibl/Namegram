@@ -1,5 +1,5 @@
 use namegram::lang::Lang;
-use namegram::lookup::{WordsQuery, find_words};
+use namegram::lookup::{WordsQuery, empty_queries, find_words};
 use namegram::validate::validate_text;
 
 #[test]
@@ -9,6 +9,7 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
         lang: Lang::En,
         used_text: "",
         query: "",
+        queries: empty_queries(),
         offset: 0,
         limit: 8,
         target: None,
@@ -18,6 +19,7 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
         lang: Lang::En,
         used_text: "",
         query: "",
+        queries: empty_queries(),
         offset: 0,
         limit: 48,
         target: None,
@@ -32,6 +34,7 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
         lang: Lang::En,
         used_text: "overhaul",
         query: "",
+        queries: empty_queries(),
         offset: 0,
         limit: 48,
         target: None,
@@ -63,6 +66,7 @@ fn russian_dictionary_finds_words_for_ruslan_ershov() {
         lang: Lang::Ru,
         used_text: "",
         query: "",
+        queries: empty_queries(),
         offset: 0,
         limit: 48,
         target: None,
@@ -80,6 +84,7 @@ fn used_text_consumes_letters_and_refilters() {
         lang: Lang::En,
         used_text: "",
         query: "",
+        queries: empty_queries(),
         offset: 0,
         limit: 48,
         target: None,
@@ -90,6 +95,7 @@ fn used_text_consumes_letters_and_refilters() {
         lang: Lang::En,
         used_text: &first.text,
         query: "",
+        queries: empty_queries(),
         offset: 0,
         limit: 48,
         target: None,

@@ -35,12 +35,14 @@ English uses Open English WordNet 2026 (CC BY 4.0), curated with the MIT Frequen
 * nouns: 15967
 * verbs: 4834
 * adjectives: 6740
+* prepositions: 61
 
 Russian uses OpenRussian (CC BY-SA 4.0), curated with the MIT FrequencyWords list:
 
 * nouns: 7203
 * verbs: 3654
 * adjectives: 1942
+* prepositions: 52
 
 Full attribution is in `NOTICE.md`. Rebuild with `python3 scripts/build_dicts.py`.
 

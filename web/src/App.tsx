@@ -3,20 +3,20 @@ import { fetchHealth, fetchMorph, fetchWords } from "./api";
 import { ChipBoard } from "./ChipBoard";
 import { copyFor } from "./copy";
 import { Finale } from "./Finale";
-import { focusSentence } from "./focus";
+import { takeSentenceFocus } from "./focus";
 import { playFinale } from "./fx/finale";
 import { flyLetters, pulseTile } from "./fx/flyLetters";
 import { formatLatency, heatLevel, prefersReducedMotion } from "./fx/motion";
 import { bindCanvas, resizeCanvas, spawnSparks } from "./fx/particles";
 import { applyUsed, blockReason, normalizeLetters, yoFolded } from "./letters";
 import { LetterRack } from "./LetterRack";
-import { usedText, type Cat, type Placed } from "./sentence";
+import { emptyQueries, usedText, type BoardCat, type CardQueries, type Placed } from "./sentence";
 import { TopBar } from "./TopBar";
 import { Tray } from "./Tray";
 import type { Lang, MorphTarget, WordsResponse } from "./types";
 
-const CAT_COLOR: Record<Cat, string> = {
-  noun: "#FF6B2C", verb: "#00D4B8", adj: "#FFD22B", morph: "#FF4D8D", typed: "#F6F3EA",
+const CAT_COLOR: Record<BoardCat | "morph" | "typed", string> = {
+  noun: "#FF6B2C", verb: "#00D4B8", adj: "#FFD22B", prep: "#84A6FF", morph: "#FF4D8D", typed: "#F6F3EA",
 };
 
 export function App() {
@@ -24,9 +24,9 @@ export function App() {
   const [name, setName] = useState("Ruslan Ershov");
   const [placed, setPlaced] = useState<Placed[]>([]);
   const [draft, setDraft] = useState("");
-  const [query, setQuery] = useState("");
+  const [queries, setQueries] = useState<CardQueries>(emptyQueries);
   const [limit, setLimit] = useState(48);
-  const [tab, setTab] = useState<Cat>("noun");
+  const [tab, setTab] = useState<BoardCat>("noun");
   const [words, setWords] = useState<WordsResponse | null>(null);
   const [elapsedUs, setElapsedUs] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
@@ -55,12 +55,12 @@ export function App() {
   useEffect(() => {
     if (!name.trim()) { setWords(null); return; }
     const handle = window.setTimeout(() => {
-      fetchWords({ name, lang, usedText: sentence, query, offset: 0, limit, target })
+      fetchWords({ name, lang, usedText: sentence, queries, offset: 0, limit, target })
         .then((payload) => { setWords(payload); setElapsedUs(payload.elapsedUs); setTick((value) => value + 1); })
         .catch(() => undefined);
     }, 80);
     return () => window.clearTimeout(handle);
-  }, [name, lang, sentence, query, limit, target]);
+  }, [name, lang, sentence, queries, limit, target]);
 
   useEffect(() => {
     if (!name.trim()) return;
@@ -86,7 +86,7 @@ export function App() {
     window.setTimeout(() => setError(""), 1800);
   }
 
-  function pickWord(word: string, cat: Cat, event: MouseEvent<HTMLButtonElement>) {
+  function pickWord(word: string, cat: BoardCat, event: MouseEvent<HTMLButtonElement>) {
     const nextPlaced = [...placed, { text: word, cat }];
     const next = usedText(nextPlaced, "");
     if (!applyUsed(name, next, lang).valid) { flashBlock(null); return; }
@@ -100,7 +100,7 @@ export function App() {
     setPlaced(nextPlaced);
     setDraft("");
     setError("");
-    focusSentence();
+    takeSentenceFocus();
   }
 
   function commitDraft() {
@@ -108,7 +108,16 @@ export function App() {
     if (!word) return;
     setPlaced((items) => [...items, { text: word, cat: "typed" }]);
     setDraft("");
-    focusSentence();
+    takeSentenceFocus();
+  }
+
+  function resetPlay() {
+    setPlaced([]);
+    setDraft("");
+    setError("");
+    setTarget(undefined);
+    setQueries(emptyQueries());
+    setLimit(48);
   }
 
   return (
@@ -117,19 +126,20 @@ export function App() {
       <div className="fx-layer" aria-hidden="true"><div id="prism-sweep" className="prism-sweep" /></div>
       <div id="shockwave-a" className="shockwave" aria-hidden="true" />
       <div id="shockwave-b" className="shockwave shockwave--b" aria-hidden="true" />
-      <main className="shell">
-        <TopBar copy={copy} lang={lang} name={name} elapsedUs={elapsedUs} tick={tick} onLang={(next) => { setLang(next); setName((current) => { const defaults = ["Ruslan Ershov", "Руслан Ершов"]; return defaults.includes(current) ? (next === "ru" ? "Руслан Ершов" : "Ruslan Ershov") : current; }); setPlaced([]); setDraft(""); setError(""); setTarget(undefined); }} onName={(value) => { setName(value); setPlaced([]); setDraft(""); setError(""); setTarget(undefined); setLimit(48); }} />
-        {(yoFolded(name, lang) || words?.yoFolded) && <p className="note">{copy.yoNote}</p>}
-        <LetterRack tiles={local.tiles} title={copy.remaining} empty={copy.emptyName} leftLabel={copy.left(local.remainingLetters)} used={local.totalLetters - local.remainingLetters} total={local.totalLetters} heat={heat} />
-        <Tray copy={copy} name={name} lang={lang} placed={placed} draft={draft} heat={heat} blocked={blocked} error={error} onDraft={setDraft} onCommitDraft={commitDraft} onBlock={flashBlock} onRemove={(index) => { const gone = placed[index]; normalizeLetters(gone.text, lang).forEach((letter) => pulseTile(letter, "is-refund")); setPlaced(placed.filter((_, i) => i !== index)); focusSentence(); }} onUndo={() => { if (draft) setDraft(""); else setPlaced(placed.slice(0, -1)); focusSentence(); }} onClear={() => { setPlaced([]); setDraft(""); focusSentence(); }} />
-        {morphOff && <p className="note">{copy.morphOff}</p>}
-        <div className="search-box">
-          <input value={query} placeholder={copy.search} onChange={(event) => { setQuery(event.target.value); setLimit(48); }} />
+      <main className="app-shell">
+        <TopBar copy={copy} lang={lang} name={name} elapsedUs={elapsedUs} tick={tick} onLang={(next) => { setLang(next); setName((current) => { const defaults = ["Ruslan Ershov", "Руслан Ершов"]; return defaults.includes(current) ? (next === "ru" ? "Руслан Ершов" : "Ruslan Ershov") : current; }); resetPlay(); }} onName={(value) => { setName(value); resetPlay(); }} />
+        <div className="rack-block">
+          {(yoFolded(name, lang) || words?.yoFolded) && <p className="note">{copy.yoNote}</p>}
+          <LetterRack tiles={local.tiles} title={copy.remaining} empty={copy.emptyName} leftLabel={copy.left(local.remainingLetters)} used={local.totalLetters - local.remainingLetters} total={local.totalLetters} heat={heat} />
         </div>
-        <ChipBoard words={words} copy={copy} lang={lang} tab={tab} onTab={(next) => { setTab(next); focusSentence(); }} onPick={pickWord} onMore={() => setLimit((value) => value + 48)} />
+        <Tray copy={copy} name={name} lang={lang} placed={placed} draft={draft} heat={heat} blocked={blocked} error={error} onDraft={setDraft} onCommitDraft={commitDraft} onBlock={flashBlock} onRemove={(index) => { const gone = placed[index]; normalizeLetters(gone.text, lang).forEach((letter) => pulseTile(letter, "is-refund")); setPlaced(placed.filter((_, i) => i !== index)); takeSentenceFocus(); }} onUndo={() => { if (draft) setDraft(""); else setPlaced(placed.slice(0, -1)); takeSentenceFocus(); }} onClear={() => { setPlaced([]); setDraft(""); takeSentenceFocus(); }} />
+        <div className="cards-slot">
+          {morphOff && <p className="note">{copy.morphOff}</p>}
+          <ChipBoard words={words} copy={copy} lang={lang} tab={tab} queries={queries} onTab={(next) => { setTab(next); takeSentenceFocus(); }} onQuery={(cat, value) => { setQueries((current) => ({ ...current, [cat]: value })); setLimit(48); }} onPick={pickWord} onMore={() => setLimit((value) => value + 48)} />
+        </div>
       </main>
       <div className="sr-only" aria-live="polite">{complete ? copy.liveWin : copy.left(local.remainingLetters)}</div>
-      <Finale open={complete && !editing} copy={copy} lang={lang} words={[...placed.map((item) => item.text), ...(draft ? [draft] : [])]} meta={copy.meta(name, local.totalLetters, formatLatency(elapsedUs))} copied={copied} reduced={reduced} onCopy={async () => { await navigator.clipboard.writeText(sentence.trim()); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }} onReplay={() => playFinale(document.getElementById("tray"))} onEdit={() => { setEditing(true); window.setTimeout(() => focusSentence(), 0); }} />
+      <Finale open={complete && !editing} copy={copy} lang={lang} words={[...placed.map((item) => item.text), ...(draft ? [draft] : [])]} meta={copy.meta(name, local.totalLetters, formatLatency(elapsedUs))} copied={copied} reduced={reduced} onCopy={async () => { await navigator.clipboard.writeText(sentence.trim()); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }} onReplay={() => playFinale(document.getElementById("tray"))} onEdit={() => { setEditing(true); window.setTimeout(() => takeSentenceFocus(), 0); }} />
     </>
   );
 }

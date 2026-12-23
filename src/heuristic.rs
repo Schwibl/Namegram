@@ -73,6 +73,23 @@ fn ru_heuristic(last: &str) -> MorphTarget {
     } else if last.ends_with("ое") || last.ends_with("ее") {
         target.noun.gender = "n".into();
         target.adj.gender = "n".into();
+    } else if let Some(case) = ru_prep_case(last) {
+        target.noun.case = case.into();
+        target.adj.case = case.into();
     }
     target
+}
+
+fn ru_prep_case(last: &str) -> Option<&'static str> {
+    match last {
+        "в" | "во" | "на" | "о" | "об" | "обо" | "при" => Some("prep"),
+        "к" | "ко" => Some("dat"),
+        "с" | "со" | "за" | "перед" | "передо" | "над" | "под" | "подо" | "между" | "меж" => {
+            Some("inst")
+        }
+        "из" | "изо" | "от" | "ото" | "без" | "безо" | "для" | "до" | "у" | "около" | "после"
+        | "кроме" | "изза" | "изпод" => Some("gen"),
+        "про" | "через" | "сквозь" => Some("acc"),
+        _ => None,
+    }
 }

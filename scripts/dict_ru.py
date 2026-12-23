@@ -3,6 +3,7 @@ import os
 import re
 
 from dict_io import DATA, RU_ALPHA, SOURCES, fetch, load_freq, pack_dict, sort_words
+from preps import RU_PREPS, prep_group
 from ru_pack import ru_paradigm
 from skip_words import skip_ru
 
@@ -63,6 +64,7 @@ def build_ru(cache):
                 paradigm, gender = ru_paradigm(key, row, lemma)
                 chosen.append((lemma, freq.get(lemma, 40000), gender, paradigm))
         groups.append(sort_words(chosen))
+    groups.append(sort_words(prep_group(RU_PREPS, RU_ALPHA, freq, True)))
     blob = pack_dict(1, RU_ALPHA, groups)
     out = os.path.join(DATA, "ru.bin")
     with open(out, "wb") as handle:

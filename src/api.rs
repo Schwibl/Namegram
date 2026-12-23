@@ -25,6 +25,14 @@ pub struct WordsBody {
     #[serde(default)]
     pub query: String,
     #[serde(default)]
+    pub query_nouns: String,
+    #[serde(default)]
+    pub query_verbs: String,
+    #[serde(default)]
+    pub query_adjectives: String,
+    #[serde(default)]
+    pub query_prepositions: String,
+    #[serde(default)]
     pub offset: usize,
     #[serde(default)]
     pub limit: Option<usize>,
@@ -54,11 +62,21 @@ pub fn words_payload(body: WordsBody) -> Result<Value, String> {
     reject_len(&body.name, MAX_NAME)?;
     reject_len(&body.used_text, MAX_TEXT)?;
     reject_len(&body.query, 32)?;
+    reject_len(&body.query_nouns, 32)?;
+    reject_len(&body.query_verbs, 32)?;
+    reject_len(&body.query_adjectives, 32)?;
+    reject_len(&body.query_prepositions, 32)?;
     let result = find_words(WordsQuery {
         name: &body.name,
         lang,
         used_text: &body.used_text,
         query: &body.query,
+        queries: crate::lookup::GroupQueries {
+            nouns: &body.query_nouns,
+            verbs: &body.query_verbs,
+            adjectives: &body.query_adjectives,
+            prepositions: &body.query_prepositions,
+        },
         offset: body.offset,
         limit: body.limit.unwrap_or_else(default_limit),
         target: body.target,

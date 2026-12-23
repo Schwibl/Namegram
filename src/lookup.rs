@@ -1,10 +1,10 @@
 use serde::Serialize;
 
 use crate::budget::Budget;
-use crate::dict::{Entry, dictionary, dictionary_size};
+use crate::collect::{collect, fold_query, make_ctx, mask_of, pick_query};
+use crate::dict::{dictionary, dictionary_size};
 use crate::heuristic::heuristic_target;
 use crate::lang::Lang;
-use crate::normalize::normalize_text;
 use crate::target::MorphTarget;
 
 const DEFAULT_LIMIT: usize = 48;
@@ -20,6 +20,7 @@ pub struct Chip {
 pub struct WordGroup {
     pub items: Vec<Chip>,
     pub total: usize,
+    pub available: usize,
     pub offset: usize,
     pub limit: usize,
 }
@@ -45,6 +46,7 @@ pub struct Groups {
     pub nouns: WordGroup,
     pub verbs: WordGroup,
     pub adjectives: WordGroup,
+    pub prepositions: WordGroup,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -52,6 +54,14 @@ pub struct Totals {
     pub nouns: usize,
     pub verbs: usize,
     pub adjectives: usize,
+    pub prepositions: usize,
+}
+
+pub struct GroupQueries<'a> {
+    pub nouns: &'a str,
+    pub verbs: &'a str,
+    pub adjectives: &'a str,
+    pub prepositions: &'a str,
 }
 
 pub struct WordsQuery<'a> {
@@ -59,6 +69,7 @@ pub struct WordsQuery<'a> {
     pub lang: Lang,
     pub used_text: &'a str,
     pub query: &'a str,
+    pub queries: GroupQueries<'a>,
     pub offset: usize,
     pub limit: usize,
     pub target: Option<MorphTarget>,
@@ -72,24 +83,68 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
     let remaining = budget.remaining_counts();
     let mask = mask_of(&remaining);
     let dict = dictionary(input.lang);
-    let query = normalize_text(input.query, input.lang);
-    let query_text: String = query.letters.iter().collect();
     let limit = input.limit.clamp(1, MAX_LIMIT);
     let target = input
         .target
         .unwrap_or_else(|| heuristic_target(input.lang, input.used_text));
     let ru = input.lang == Lang::Ru;
-    let ctx = CollectCtx {
-        remaining: &remaining,
-        mask,
-        query: &query_text,
-        offset: input.offset,
-        limit,
-        valid,
-    };
-    let nouns = collect(&dict.nouns, target.noun_slot(ru), &ctx);
-    let verbs = collect(&dict.verbs, target.verb_slot(ru), &ctx);
-    let adjectives = collect(&dict.adjectives, target.adj_slot(ru), &ctx);
+    let fallback = fold_query(input.query, input.lang);
+    let nouns_q = pick_query(input.queries.nouns, &fallback, input.lang);
+    let verbs_q = pick_query(input.queries.verbs, &fallback, input.lang);
+    let adj_q = pick_query(input.queries.adjectives, &fallback, input.lang);
+    let prep_q = pick_query(input.queries.prepositions, &fallback, input.lang);
+    let nouns = collect(
+        &dict.nouns,
+        target.noun_slot(ru),
+        &make_ctx(
+            &remaining,
+            mask,
+            &nouns_q,
+            input.offset,
+            limit,
+            valid,
+            input.lang,
+        ),
+    );
+    let verbs = collect(
+        &dict.verbs,
+        target.verb_slot(ru),
+        &make_ctx(
+            &remaining,
+            mask,
+            &verbs_q,
+            input.offset,
+            limit,
+            valid,
+            input.lang,
+        ),
+    );
+    let adjectives = collect(
+        &dict.adjectives,
+        target.adj_slot(ru),
+        &make_ctx(
+            &remaining,
+            mask,
+            &adj_q,
+            input.offset,
+            limit,
+            valid,
+            input.lang,
+        ),
+    );
+    let prepositions = collect(
+        &dict.prepositions,
+        0,
+        &make_ctx(
+            &remaining,
+            mask,
+            &prep_q,
+            input.offset,
+            limit,
+            valid,
+            input.lang,
+        ),
+    );
     WordsResult {
         remaining: budget.tiles(),
         remaining_letters: budget.remaining_letters(),
@@ -99,11 +154,13 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
             nouns: nouns.total,
             verbs: verbs.total,
             adjectives: adjectives.total,
+            prepositions: prepositions.total,
         },
         groups: Groups {
             nouns,
             verbs,
             adjectives,
+            prepositions,
         },
         elapsed_us: started.elapsed().as_micros(),
         dictionary_size: dictionary_size(input.lang),
@@ -117,69 +174,11 @@ pub fn default_limit() -> usize {
     DEFAULT_LIMIT
 }
 
-struct CollectCtx<'a> {
-    remaining: &'a [u8],
-    mask: u64,
-    query: &'a str,
-    offset: usize,
-    limit: usize,
-    valid: bool,
-}
-
-fn collect(entries: &[Entry], slot: u8, ctx: &CollectCtx<'_>) -> WordGroup {
-    if !ctx.valid {
-        return WordGroup {
-            items: Vec::new(),
-            total: 0,
-            offset: ctx.offset,
-            limit: ctx.limit,
-        };
+pub fn empty_queries() -> GroupQueries<'static> {
+    GroupQueries {
+        nouns: "",
+        verbs: "",
+        adjectives: "",
+        prepositions: "",
     }
-    let mut matched = Vec::new();
-    for entry in entries {
-        let form = entry.form(slot);
-        if form.mask & !ctx.mask != 0 {
-            continue;
-        }
-        if !form
-            .counts
-            .iter()
-            .zip(ctx.remaining.iter())
-            .all(|(n, left)| n <= left)
-        {
-            continue;
-        }
-        if !ctx.query.is_empty()
-            && !form.word.contains(ctx.query)
-            && !entry.lemma.contains(ctx.query)
-        {
-            continue;
-        }
-        matched.push(Chip {
-            text: form.word.clone(),
-            lemma: entry.lemma.clone(),
-        });
-    }
-    let total = matched.len();
-    let items = matched
-        .into_iter()
-        .skip(ctx.offset)
-        .take(ctx.limit)
-        .collect();
-    WordGroup {
-        items,
-        total,
-        offset: ctx.offset,
-        limit: ctx.limit,
-    }
-}
-
-fn mask_of(counts: &[u8]) -> u64 {
-    let mut mask = 0u64;
-    for (index, count) in counts.iter().enumerate() {
-        if *count > 0 {
-            mask |= 1 << index;
-        }
-    }
-    mask
 }

@@ -1,1 +1,3 @@
-pub use crate::lookup::{WordsQuery, WordsResult, default_limit, find_words};
+pub use crate::lookup::{
+    GroupQueries, WordsQuery, WordsResult, default_limit, empty_queries, find_words,
+};

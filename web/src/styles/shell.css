@@ -13,6 +13,34 @@ body,
   overflow-x: hidden;
 }
 
+html,
+body {
+  scrollbar-width: thin;
+  scrollbar-color: #2b3f4a #0b1216;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 8px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: #0b1216;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: #2b3f4a;
+  border-radius: 999px;
+  border: 2px solid #0b1216;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: #466374;
+}
+
 body {
   background-color: var(--bg-canvas);
   background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
@@ -49,18 +77,59 @@ button {
   border: 0;
 }
 
-.shell {
-  max-width: 1180px;
+.app-shell {
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 14px 12px 48px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  padding: 12px 12px 28px;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 10px;
 }
 
-@media (min-width: 900px) {
-  .shell {
-    padding: 20px 24px 56px;
-    gap: 18px;
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.rack-block,
+.cards-slot {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cards-slot { min-height: 0; }
+.cards-board { flex: 1 1 auto; min-height: 0; }
+
+@media (min-width: 960px) {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    height: 100dvh;
+    min-height: 640px;
+    padding: 12px 20px 14px;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 960px) and (max-height: 639px) {
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: auto;
+  }
+
+  .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
   }
 }

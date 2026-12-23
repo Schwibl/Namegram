@@ -1,4 +1,5 @@
 import type { HealthResponse, Lang, MorphResponse, MorphTarget, WordsResponse } from "./types";
+import type { CardQueries } from "./sentence";
 
 const morphCache = new Map<string, MorphResponse>();
 
@@ -22,12 +23,23 @@ export function fetchWords(input: {
   name: string;
   lang: Lang;
   usedText: string;
-  query: string;
+  queries: CardQueries;
   offset: number;
   limit: number;
   target?: MorphTarget;
 }): Promise<WordsResponse> {
-  return post<WordsResponse>("/api/words", input);
+  return post<WordsResponse>("/api/words", {
+    name: input.name,
+    lang: input.lang,
+    usedText: input.usedText,
+    queryNouns: input.queries.noun,
+    queryVerbs: input.queries.verb,
+    queryAdjectives: input.queries.adj,
+    queryPrepositions: input.queries.prep,
+    offset: input.offset,
+    limit: input.limit,
+    target: input.target,
+  });
 }
 
 export async function fetchMorph(input: { lang: Lang; sentence: string }): Promise<MorphResponse> {

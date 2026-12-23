@@ -4,6 +4,7 @@ import zipfile
 
 from dict_io import DATA, EN_ALPHA, SOURCES, fetch, load_freq, pack_dict, sort_words
 from en_forms import en_paradigm, invert_exc
+from preps import EN_PREPS, prep_group
 from skip_words import skip_en
 
 
@@ -55,6 +56,7 @@ def build_en(cache):
             forms = en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc)
             chosen.append((lemma, freq[lemma], 0, forms))
         groups.append(sort_words(chosen))
+    groups.append(sort_words(prep_group(EN_PREPS, EN_ALPHA, freq, False)))
     blob = pack_dict(0, EN_ALPHA, groups)
     out = os.path.join(DATA, "en.bin")
     with open(out, "wb") as handle:

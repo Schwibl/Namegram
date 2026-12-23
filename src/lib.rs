@@ -1,6 +1,7 @@
 pub mod api;
 pub mod budget;
 pub mod cache;
+pub mod collect;
 pub mod dict;
 pub mod gemini;
 pub mod heuristic;

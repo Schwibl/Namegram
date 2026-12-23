@@ -14,6 +14,7 @@ export type Chip = {
 export type WordGroup = {
   items: Chip[];
   total: number;
+  available: number;
   offset: number;
   limit: number;
 };
@@ -41,11 +42,13 @@ export type WordsResponse = {
     nouns: WordGroup;
     verbs: WordGroup;
     adjectives: WordGroup;
+    prepositions: WordGroup;
   };
   totals: {
     nouns: number;
     verbs: number;
     adjectives: number;
+    prepositions: number;
   };
   elapsedUs: number;
   dictionarySize: number;

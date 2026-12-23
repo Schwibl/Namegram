@@ -159,7 +159,7 @@
   100% { transform: scale(1); }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 959px) {
   .brand__title {
     font-size: 18px;
   }
@@ -168,13 +168,14 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .topbar {
     grid-template-columns: auto minmax(260px, 1fr) auto;
     grid-template-areas: "brand name meta";
-    gap: 16px;
+    gap: 12px;
+    min-height: 52px;
   }
   .name-box__input {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
