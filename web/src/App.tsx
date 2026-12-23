@@ -193,7 +193,7 @@ export function App() {
       </main>
       <div className="sr-only" aria-live="polite">{complete ? copy.liveWin : copy.left(local.remainingLetters)}</div>
       <NameGate open={gateOpen} copy={copy} lang={lang} name={name} sampleName={sampleName} onName={(value) => { setName(value); resetPlay(); }} onLang={switchLang} onStart={startPlay} onBrowse={browsePlay} />
-      <Finale open={finaleOpen(complete, editing)} copy={copy} lang={lang} words={[...placed.map((item) => item.text), ...(draft ? [draft] : [])]} meta={copy.meta(name, local.totalLetters, formatLatency(elapsedUs))} copied={copied} reduced={reduced} onCopy={async () => { await navigator.clipboard.writeText(sentence.trim()); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }} onPlayAgain={playAgain} onReplay={() => playFinale(document.getElementById("tray"))} onEdit={keepEditing} />
+      <Finale open={finaleOpen(complete, editing)} copy={copy} lang={lang} name={name} words={[...placed.map((item) => item.text), ...(draft ? [draft] : [])]} meta={copy.meta(name, local.totalLetters, formatLatency(elapsedUs))} copied={copied} reduced={reduced} onCopy={async () => { await navigator.clipboard.writeText(sentence.trim()); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }} onPlayAgain={playAgain} onReplay={() => playFinale(document.getElementById("tray"))} onEdit={keepEditing} />
     </>
   );
 }

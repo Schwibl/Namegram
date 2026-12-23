@@ -1,14 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Copy } from "./copy";
+import { cancelAnagramSlide } from "./fx/anagramSlide";
 import { cancelFinale } from "./fx/finale";
-import { displayWord } from "./sentence";
 import type { Lang } from "./types";
+import { VictoryAnagram } from "./VictoryAnagram";
 import { VictoryMemes } from "./VictoryMemes";
 
 export function Finale(props: {
   open: boolean;
   copy: Copy;
   lang: Lang;
+  name: string;
   words: string[];
   meta: string;
   copied: boolean;
@@ -19,6 +21,7 @@ export function Finale(props: {
   onEdit: () => void;
 }) {
   const copyRef = useRef<HTMLButtonElement>(null);
+  const [replayKey, setReplayKey] = useState(0);
   useEffect(() => {
     if (!props.open) return;
     copyRef.current?.focus();
@@ -30,7 +33,10 @@ export function Finale(props: {
   }, [props.open, props.onEdit]);
   useEffect(() => {
     if (!props.open) return;
-    return () => cancelFinale();
+    return () => {
+      cancelFinale();
+      cancelAnagramSlide();
+    };
   }, [props.open]);
 
   if (!props.open) return null;
@@ -42,13 +48,7 @@ export function Finale(props: {
         <div className="victory__frame">
           <div className="victory__card">
             <span className="victory__stamp">{props.copy.stamp}</span>
-            <h2 className="victory__sentence" id="victory-title">
-              {props.words.map((word, index) => (
-                <span key={`${word}-${index}`} className="victory__word" style={{ animationDelay: `${index * 70}ms` }}>
-                  {displayWord(word, props.lang)}
-                </span>
-              ))}
-            </h2>
+            <VictoryAnagram name={props.name} words={props.words} lang={props.lang} reduced={props.reduced} replayKey={replayKey} />
             <div className="victory__meta">{props.meta}</div>
             <div className="victory__actions">
               <button ref={copyRef} type="button" className="btn btn--primary" onClick={props.onCopy}>
@@ -61,7 +61,14 @@ export function Finale(props: {
                 {props.copy.edit}
               </button>
               {!props.reduced && (
-                <button type="button" className="btn" onClick={props.onReplay}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    props.onReplay();
+                    setReplayKey((value) => value + 1);
+                  }}
+                >
                   {props.copy.replay}
                 </button>
               )}

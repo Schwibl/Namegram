@@ -118,7 +118,7 @@ const EN: Copy = {
   liveWin: "Complete anagram. All letters used.",
   noLetter: (ch) => `No ${ch} left`,
   exhausted: (ch, total) => `No more ${ch} (${total}/${total} used)`,
-  meta: (name, total, ms) => `${name} · ${total}/${total} letters · ${ms}`,
+  meta: (_name, total, ms) => `${total}/${total} letters · ${ms}`,
 };
 
 const RU: Copy = {
@@ -178,7 +178,7 @@ const RU: Copy = {
   liveWin: "Точная анаграмма. Все буквы использованы.",
   noLetter: (ch) => `Буквы «${ch}» нет в остатке`,
   exhausted: (ch, total) => `Все «${ch}» уже заняты (${total}/${total})`,
-  meta: (name, total, ms) => `${name} · ${total}/${total} букв · ${ms}`,
+  meta: (_name, total, ms) => `${total}/${total} букв · ${ms}`,
 };
 
 export function copyFor(lang: Lang): Copy {
