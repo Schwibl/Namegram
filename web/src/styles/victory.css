@@ -1,0 +1,109 @@
+.victory {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 13, 16, 0.72);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.victory.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.victory__frame {
+  width: 100%;
+  max-width: 660px;
+  border-radius: 24px;
+  padding: 3px;
+  background: linear-gradient(125deg, var(--verb), var(--adj), var(--fizz), var(--noun), var(--verb));
+  background-size: 260% 260%;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+
+.victory.is-open .victory__frame {
+  animation: prismBorder 3.4s linear infinite;
+}
+
+@keyframes prismBorder {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 260% 50%; }
+}
+
+.victory__card {
+  background: #0e161b;
+  border-radius: 21px;
+  padding: 28px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.victory__stamp {
+  display: inline-flex;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--adj);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.victory__sentence {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(28px, 6vw, 56px);
+  line-height: 1.08;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+}
+
+.victory__word {
+  display: inline-block;
+  background: linear-gradient(100deg, var(--bg-tile) 15%, var(--adj) 48%, var(--verb) 76%, var(--bg-tile) 98%);
+  background-clip: text;
+  color: transparent;
+  animation: wordStamp 460ms var(--ease-pop) both;
+}
+
+@keyframes wordStamp {
+  0% { transform: translateY(18px) scale(0.88); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.victory__meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.victory__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (min-width: 900px) {
+  .victory__card { padding: 40px 36px; gap: 20px; }
+}
