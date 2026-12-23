@@ -78,7 +78,9 @@ export async function playAnagramSlide(
       const dx = center(end).x - center(start).x;
       const dy = center(end).y - center(start).y;
       const tilt = order % 2 === 0 ? 12 : -12;
-      const scale = end.height / Math.max(start.height, 1);
+      const startSize = parseFloat(getComputedStyle(from).fontSize);
+      const endSize = parseFloat(getComputedStyle(to).fontSize);
+      const scale = endSize / Math.max(startSize, 1);
       const animation = copy.animate(
         [
           { transform: "translate(0, 0) scale(1) rotate(0deg)", opacity: 1 },
@@ -92,7 +94,7 @@ export async function playAnagramSlide(
         .then(() => {
           if (generation !== gen) return;
           onLand(pair.destIndex);
-          spawnSparks(center(end).x, center(end).y, "#FFD22B", 8);
+          spawnSparks(center(end).x, center(end).y, "#FFD22B", 8, true);
           copy.remove();
         })
         .catch(() => undefined);

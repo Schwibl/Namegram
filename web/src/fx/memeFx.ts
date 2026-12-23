@@ -20,14 +20,32 @@ export function playPickMeme(x: number, y: number, color: string): void {
   if (prefersReducedMotion()) return;
   const mobile = isMobile();
   const laugh = mobile ? rand(120, 145) : rand(150, 190);
-  sticker(LAUGH, x, y, laugh, false, 1400, rand(-40, 40), rand(-70, -20));
+  sticker(
+    LAUGH,
+    x,
+    y,
+    laugh,
+    false,
+    1050,
+    mobile ? rand(-80, 80) : rand(-150, 150),
+    mobile ? rand(-115, -55) : rand(-180, -80),
+  );
   const extras = 4 + Math.floor(Math.random() * 3);
-  burstStickers(PICK_STICKERS, x, y, extras, mobile ? 72 : 96, mobile ? 96 : 130, rand(1200, 1400), mobile ? 140 : 210);
+  burstStickers(
+    PICK_STICKERS,
+    x,
+    y,
+    extras,
+    mobile ? 72 : 96,
+    mobile ? 96 : 130,
+    rand(850, 1050),
+    mobile ? rand(240, 340) : rand(420, 560),
+  );
   const marks = 2 + Math.floor(Math.random() * 2);
   for (let i = 0; i < marks; i += 1) {
-    hitmarker(x + rand(-50, 50), y + rand(-40, 40), rand(60, 88));
+    hitmarker(x + (mobile ? rand(-75, 75) : rand(-130, 130)), y + (mobile ? rand(-65, 65) : rand(-100, 100)), rand(60, 88));
   }
-  spawnSparks(x, y, color, 28);
+  spawnSparks(x, y, color, 36 + Math.floor(Math.random() * 9));
   shakeScreen(false);
   spawnRandomCallout(x, y - (mobile ? 70 : 96), 1300);
 }
@@ -38,11 +56,14 @@ export function playFilterMeme(input: HTMLElement): void {
   if (now - lastFilterAt < 28) return;
   lastFilterAt = now;
   const rect = input.getBoundingClientRect();
-  const x = rect.left + rect.width * rand(0.35, 0.92) + rand(-18, 18);
-  const y = rect.top + rand(-10, 18);
+  const x = rect.left + rect.width * 0.72;
+  const y = rect.top + rect.height * 0.35;
   const src = FILTER_STICKERS[filterIndex % FILTER_STICKERS.length] as string;
+  const mobile = isMobile();
+  const dist = mobile ? rand(120, 190) : rand(200, 320);
+  const angle = -Math.PI * 0.72 + (filterIndex % 7) * (Math.PI / 6) + rand(-0.12, 0.12);
   filterIndex += 1;
-  sticker(src, x, y, rand(76, 104), filterIndex % 2 === 0, 950, rand(-70, 70), rand(-90, -20));
+  sticker(src, x, y, rand(76, 104), filterIndex % 2 === 0, rand(700, 800), Math.cos(angle) * dist, Math.sin(angle) * dist);
   hitmarker(x + 10, y + 8, 36);
   spawnSparks(x, y, "#F6F3EA", 8);
 }
@@ -50,7 +71,7 @@ export function playFilterMeme(input: HTMLElement): void {
 export function playShuffleMemes(x: number, y: number, big: boolean): void {
   if (prefersReducedMotion()) return;
   if (!big) {
-    burstStickers(SPIN_STICKERS, x, y, 8, isMobile() ? 72 : 88, isMobile() ? 96 : 120, 1200, isMobile() ? 150 : 210);
+    burstStickers(SPIN_STICKERS, x, y, 8, isMobile() ? 72 : 88, isMobile() ? 96 : 120, rand(900, 1000), isMobile() ? rand(220, 300) : rand(380, 500));
     hitmarker(x, y, 64);
     hitmarker(x + 36, y - 22, 52);
     spawnCallout(mixCallout(), x, y - 70, 1200);
