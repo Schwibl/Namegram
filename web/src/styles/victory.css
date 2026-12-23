@@ -56,6 +56,7 @@
   border-radius: 21px;
   padding: 28px 22px;
   width: 100%;
+  max-width: min(654px, calc(100vw - 32px));
   min-width: 0;
   box-sizing: border-box;
   text-align: center;
