@@ -1,0 +1,26 @@
+{
+  "name": "namegram",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config web/vite.config.ts",
+    "build": "tsc -p web --noEmit && vite build --config web/vite.config.ts",
+    "preview": "vite preview --config web/vite.config.ts --port 4173",
+    "typecheck": "tsc -p web --noEmit",
+    "test": "vitest run --config web/vite.config.ts",
+    "api": "cargo run --bin local"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

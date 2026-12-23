@@ -1,0 +1,133 @@
+.card-shuffle {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #24353f;
+  border-bottom: 3px solid #18232a;
+  background: #080d10;
+  color: #96aab5;
+  display: grid;
+  place-items: center;
+}
+
+.card-shuffle svg { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.card-shuffle:hover {
+  background: #142129;
+  transform: translateY(-1px);
+}
+.card-shuffle:hover svg { transform: rotate(12deg); }
+.cat-card[data-cat="noun"] .card-shuffle:hover { border-color: var(--noun); color: var(--noun); }
+.cat-card[data-cat="verb"] .card-shuffle:hover { border-color: var(--verb); color: var(--verb); }
+.cat-card[data-cat="adj"] .card-shuffle:hover { border-color: var(--adj); color: var(--adj); }
+.cat-card[data-cat="prep"] .card-shuffle:hover { border-color: var(--prep); color: var(--prep); }
+.card-shuffle:focus-visible { outline-offset: 2px; }
+.cat-card[data-cat="noun"] .card-shuffle:focus-visible { outline-color: var(--noun); }
+.cat-card[data-cat="verb"] .card-shuffle:focus-visible { outline-color: var(--verb); }
+.cat-card[data-cat="adj"] .card-shuffle:focus-visible { outline-color: var(--adj); }
+.cat-card[data-cat="prep"] .card-shuffle:focus-visible { outline-color: var(--prep); }
+.card-shuffle:active,
+.card-shuffle.is-shuffling {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+.card-shuffle.is-shuffling svg { transform: rotate(180deg); }
+
+.shuffle-all { display: none; }
+
+.shuffle-pill {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 0;
+  background: #f6f3ea;
+  color: #0e1418;
+  box-shadow: 0 3px 0 #bdb5a2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+@media (max-width: 479px) {
+  .cat-card__head {
+    display: grid;
+    grid-template-columns: 1fr auto 44px;
+    grid-template-areas:
+      "title count count"
+      "filter filter shuffle";
+    align-items: center;
+    gap: 8px;
+  }
+  .cat-card__title { grid-area: title; }
+  .cat-card__count { grid-area: count; }
+  .card-filter { grid-area: filter; margin-left: 0; flex: 1 1 auto; }
+  .card-shuffle { grid-area: shuffle; margin-left: 0; }
+}
+
+@media (min-width: 960px) {
+  .shuffle-pill { display: none; }
+  .cards-grid {
+    gap: 14px;
+    position: relative;
+    isolation: isolate;
+  }
+  .cat-card { position: relative; z-index: 10; border-radius: 16px; }
+  .cat-card--noun { border-radius: 16px 16px 32px 16px; }
+  .cat-card--verb { border-radius: 16px 16px 16px 32px; }
+  .cat-card--adj { border-radius: 16px 32px 16px 16px; }
+  .cat-card--prep { border-radius: 32px 16px 16px 16px; }
+  .shuffle-all {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2px solid #0b1216;
+    background: #f6f3ea;
+    color: #0e1418;
+    box-shadow: 0 4px 0 #bdb5a2, 0 0 0 3px #0b1216;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+  }
+  .shuffle-all svg { transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .shuffle-all:hover,
+  .shuffle-all:focus-visible {
+    z-index: 30;
+    transform: translate(-50%, -50%) scale(1.08) translateY(-2px);
+    box-shadow: 0 4px 0 #bdb5a2, 0 0 0 3px #0b1216, 0 0 18px #ff6b2c, 0 0 22px #00d4b8, 0 0 18px #ffd22b, 0 0 18px #84a6ff;
+  }
+  .shuffle-all:hover svg,
+  .shuffle-all:focus-visible svg { transform: rotate(18deg); }
+  .shuffle-all:focus-visible { outline: 3px solid #00d4b8; outline-offset: 4px; }
+  .shuffle-all:active,
+  .shuffle-all.is-shuffling {
+    z-index: 30;
+    transform: translate(-50%, -50%) scale(0.95) translateY(2px);
+  }
+  .shuffle-all.is-shuffling svg { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-shuffle svg,
+  .shuffle-all,
+  .shuffle-all svg { transition: none; }
+  .card-shuffle:hover,
+  .card-shuffle:active,
+  .card-shuffle.is-shuffling,
+  .shuffle-all:hover,
+  .shuffle-all:focus-visible,
+  .shuffle-all:active { transform: none; }
+  .shuffle-all:hover,
+  .shuffle-all:focus-visible { transform: translate(-50%, -50%); }
+  .card-shuffle:hover svg,
+  .card-shuffle.is-shuffling svg,
+  .shuffle-all:hover svg,
+  .shuffle-all.is-shuffling svg { transform: none; }
+  .card-shuffle.is-shuffling,
+  .shuffle-all.is-shuffling { border-color: #00d4b8; }
+}

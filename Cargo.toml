@@ -1,0 +1,43 @@
+[package]
+name = "namegram"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "EN/RU name anagram sentence builder"
+
+[lib]
+name = "namegram"
+path = "src/lib.rs"
+
+[[bin]]
+name = "local"
+path = "src/bin/local.rs"
+
+[[bin]]
+name = "health"
+path = "api/health.rs"
+
+[[bin]]
+name = "words"
+path = "api/words.rs"
+
+[[bin]]
+name = "validate"
+path = "api/validate.rs"
+
+[[bin]]
+name = "morph"
+path = "api/morph.rs"
+
+[dependencies]
+http-body-util = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1", features = ["full"] }
+vercel_runtime = { version = "2" }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = 3

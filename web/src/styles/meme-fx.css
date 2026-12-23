@@ -1,0 +1,54 @@
+.fx-layer,
+.meme-sticker,
+.hitmarker {
+  pointer-events: none;
+}
+
+.meme-sticker,
+.hitmarker {
+  position: fixed;
+  z-index: 95;
+  transform: translate(-50%, -50%);
+  animation: memePop 780ms cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+}
+
+.meme-sticker.is-spin {
+  animation: memeSpin 900ms cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+}
+
+.hitmarker {
+  color: #f6f3ea;
+  filter: drop-shadow(0 0 6px #ff3b53);
+  animation: hitFlash 420ms ease-out forwards;
+}
+
+.hitmarker svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes memePop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -48px))) scale(0.86); }
+}
+
+@keyframes memeSpin {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -64px))) scale(0.9) rotate(420deg); }
+}
+
+@keyframes hitFlash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meme-sticker,
+  .hitmarker {
+    display: none !important;
+  }
+}
