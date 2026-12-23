@@ -64,6 +64,7 @@ export type WordsResponse = {
 export type MorphResponse = {
   configured: boolean;
   cached: boolean;
+  source: "gemini" | "heuristic";
   target: MorphTarget;
   model: string;
 };
