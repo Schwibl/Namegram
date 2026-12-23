@@ -37,11 +37,33 @@ async fn handle(mut stream: TcpStream) -> std::io::Result<()> {
     if method == "OPTIONS" {
         return write_response(&mut stream, 204, "").await;
     }
-    let (status, payload) = route(method, path, body).await;
+    let ip = client_ip(head);
+    let (status, payload) = route(method, path, body, &ip).await;
     write_response(&mut stream, status, &payload.to_string()).await
 }
 
-async fn route(method: &str, path: &str, body: &str) -> (u16, Value) {
+fn client_ip(head: &str) -> String {
+    for line in head.lines() {
+        let lower = line.to_ascii_lowercase();
+        if let Some(rest) = lower.strip_prefix("x-forwarded-for:")
+            && let Some(ip) = rest
+                .split(',')
+                .next()
+                .map(str::trim)
+                .filter(|ip| !ip.is_empty())
+        {
+            return ip.to_string();
+        }
+        if let Some(rest) = lower.strip_prefix("x-real-ip:")
+            && !rest.trim().is_empty()
+        {
+            return rest.trim().to_string();
+        }
+    }
+    "local".to_string()
+}
+
+async fn route(method: &str, path: &str, body: &str, ip: &str) -> (u16, Value) {
     match (method, path) {
         ("GET", "/api/health") => (200, health_payload()),
         ("POST", "/api/words") => match parse_json::<WordsBody>(body.as_bytes()) {
@@ -59,23 +81,15 @@ async fn route(method: &str, path: &str, body: &str) -> (u16, Value) {
             Err(message) => (400, json!({ "error": message })),
         },
         ("POST", "/api/morph") => match parse_json::<MorphRequest>(body.as_bytes()) {
-            Ok(parsed) => match morph_payload(parsed).await {
+            Ok(parsed) => match morph_payload(parsed, ip).await {
                 Ok(value) => (200, value),
                 Err(message) => (400, json!({ "error": message })),
             },
             Err(message) => (400, json!({ "error": message })),
         },
-        ("POST", "/api/morph-target") => match parse_json::<MorphRequest>(body.as_bytes()) {
-            Ok(parsed) => match morph_payload(parsed).await {
-                Ok(value) => (200, value),
-                Err(message) => (400, json!({ "error": message })),
-            },
-            Err(message) => (400, json!({ "error": message })),
-        },
-        (
-            _,
-            "/api/health" | "/api/words" | "/api/validate" | "/api/morph" | "/api/morph-target",
-        ) => (405, json!({ "error": "Method not allowed" })),
+        (_, "/api/health" | "/api/words" | "/api/validate" | "/api/morph") => {
+            (405, json!({ "error": "Method not allowed" }))
+        }
         _ => (404, json!({ "error": "Not found" })),
     }
 }

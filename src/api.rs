@@ -6,6 +6,7 @@ use crate::dict::glossary_counts;
 use crate::gemini::suggest_target;
 use crate::heuristic::heuristic_target;
 use crate::lang::Lang;
+use crate::limit::allow_morph;
 use crate::lookup::{WordsQuery, default_limit, find_words};
 use crate::morph::{MorphRequest, MorphResult, RemainIn, morph_configured, morph_model};
 use crate::target::MorphTarget;
@@ -72,7 +73,7 @@ pub fn validate_payload(body: ValidateBody) -> Result<Value, String> {
     serde_json::to_value(validate_text(&body.name, lang, &body.text)).map_err(|err| err.to_string())
 }
 
-pub async fn morph_payload(body: MorphRequest) -> Result<Value, String> {
+pub async fn morph_payload(body: MorphRequest, ip: &str) -> Result<Value, String> {
     let lang = Lang::parse(&body.lang).ok_or_else(|| "unsupported language".to_string())?;
     reject_len(&body.sentence, MAX_TEXT)?;
     let fallback = heuristic_target(lang, &body.sentence);
@@ -93,16 +94,31 @@ pub async fn morph_payload(body: MorphRequest) -> Result<Value, String> {
             model: morph_model(),
         }));
     }
-    let target = suggest_target(lang, &body.sentence)
-        .await
-        .unwrap_or(fallback);
-    cache_put(key, target.clone());
-    Ok(json!(MorphResult {
-        configured: true,
-        cached: false,
-        target,
-        model: morph_model(),
-    }))
+    if !allow_morph(ip) {
+        return Ok(json!(MorphResult {
+            configured: true,
+            cached: false,
+            target: fallback,
+            model: morph_model(),
+        }));
+    }
+    match suggest_target(lang, &body.sentence).await {
+        Ok(target) => {
+            cache_put(key, target.clone());
+            Ok(json!(MorphResult {
+                configured: true,
+                cached: false,
+                target,
+                model: morph_model(),
+            }))
+        }
+        Err(_) => Ok(json!(MorphResult {
+            configured: true,
+            cached: false,
+            target: fallback,
+            model: morph_model(),
+        })),
+    }
 }
 
 pub fn parse_json<T: for<'de> Deserialize<'de>>(bytes: &[u8]) -> Result<T, String> {

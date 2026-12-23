@@ -14,6 +14,12 @@ describe("letter budget", () => {
     expect(state.remainingLetters).toBe(0);
   });
 
+  it("treats ascii hyphen as a separator", () => {
+    const state = applyUsed("Ada-Lovelace", "adalovelace", "en");
+    expect(state.valid).toBe(true);
+    expect(state.remainingLetters).toBe(0);
+  });
+
   it("rejects letters beyond remaining counts", () => {
     const filtered = filterIncoming("Ada", "ad", "aa", "en");
     expect(filtered.accepted).toBe("a");

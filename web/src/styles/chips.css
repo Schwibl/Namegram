@@ -148,4 +148,5 @@
 
 @media (max-width: 899px) {
   .group.is-hidden-mobile { display: none; }
+  .more-btn--desktop { display: none; }
 }

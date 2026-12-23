@@ -29,10 +29,6 @@ path = "api/validate.rs"
 name = "morph"
 path = "api/morph.rs"
 
-[[bin]]
-name = "morph_target"
-path = "api/morph_target.rs"
-
 [dependencies]
 http-body-util = "0.1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }

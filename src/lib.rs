@@ -6,6 +6,7 @@ pub mod gemini;
 pub mod heuristic;
 pub mod http;
 pub mod lang;
+pub mod limit;
 pub mod lookup;
 pub mod morph;
 pub mod normalize;

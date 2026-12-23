@@ -2,6 +2,22 @@ use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use vercel_runtime::{Error, Request, Response, ResponseBody};
 
+pub fn client_ip(req: &Request) -> String {
+    header_ip(req, "x-forwarded-for")
+        .or_else(|| header_ip(req, "x-real-ip"))
+        .unwrap_or_else(|| "unknown".to_string())
+}
+
+fn header_ip(req: &Request, name: &str) -> Option<String> {
+    req.headers()
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(',').next())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(ToOwned::to_owned)
+}
+
 pub async fn read_body(req: Request) -> Result<Vec<u8>, Error> {
     let bytes = req.into_body().collect().await?.to_bytes();
     Ok(bytes.to_vec())

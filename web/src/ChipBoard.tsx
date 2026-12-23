@@ -18,7 +18,9 @@ export function ChipBoard(props: {
     { key: "verb" as const, title: props.copy.verbs, short: props.copy.verbsShort, group: props.words.groups.verbs },
     { key: "adj" as const, title: props.copy.adjectives, short: props.copy.adjectivesShort, group: props.words.groups.adjectives },
   ];
-  const more = groups.some((item) => item.group.items.length < item.group.total);
+  const moreAny = groups.some((item) => item.group.items.length < item.group.total);
+  const active = groups.find((item) => item.key === props.tab) ?? groups[0];
+  const moreTab = active.group.items.length < active.group.total;
   return (
     <>
       <div className="cat-tabs" role="tablist">
@@ -60,8 +62,12 @@ export function ChipBoard(props: {
           </div>
         ))}
       </section>
-      {more && (
-        <button type="button" className="btn more-btn" onClick={props.onMore}>
+      {moreAny && (
+        <button
+          type="button"
+          className={`btn more-btn ${moreTab ? "" : "more-btn--desktop"}`}
+          onClick={props.onMore}
+        >
           {props.copy.loadMore}
         </button>
       )}

@@ -1,5 +1,6 @@
+import { useRef } from "react";
 import type { Copy } from "./copy";
-import { filterIncoming } from "./letters";
+import { caretAfterEdit, editDraft, spliceDraft } from "./draft";
 import { displayWord, type Placed } from "./sentence";
 import type { Lang } from "./types";
 
@@ -19,6 +20,18 @@ export function Tray(props: {
   onUndo: () => void;
   onClear: () => void;
 }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function commitCandidate(candidate: string, caret: number) {
+    const result = editDraft(props.name, props.placed, candidate, props.lang);
+    if (result.blocked) props.onBlock(result.blockedChar);
+    props.onDraft(result.draft);
+    const nextCaret = caretAfterEdit(candidate, result.draft, caret);
+    requestAnimationFrame(() => {
+      inputRef.current?.setSelectionRange(nextCaret, nextCaret);
+    });
+  }
+
   return (
     <section className={`tray ${props.blocked ? "is-shake" : ""}`} data-heat={props.heat} id="tray" aria-label={props.copy.remaining}>
       <div className="tray__words">
@@ -38,6 +51,7 @@ export function Tray(props: {
             {props.copy.sentencePlaceholder}
           </label>
           <input
+            ref={inputRef}
             id="type-input"
             className="tray__input"
             value={props.draft}
@@ -46,15 +60,8 @@ export function Tray(props: {
             spellCheck={false}
             onChange={(event) => {
               const next = event.target.value;
-              if (next.length < props.draft.length) {
-                props.onDraft(next);
-                return;
-              }
-              const added = next.slice(props.draft.length);
-              const used = [...props.placed.map((item) => item.text), props.draft].join(" ");
-              const filtered = filterIncoming(props.name, used, added, props.lang);
-              if (filtered.blocked) props.onBlock(filtered.blockedChar);
-              props.onDraft(props.draft + filtered.accepted);
+              const caret = event.target.selectionStart ?? next.length;
+              commitCandidate(next, caret);
             }}
             onKeyDown={(event) => {
               if (event.key === " " || event.key === "Enter") {
@@ -68,11 +75,12 @@ export function Tray(props: {
             }}
             onPaste={(event) => {
               event.preventDefault();
+              const input = event.currentTarget;
+              const start = input.selectionStart ?? props.draft.length;
+              const end = input.selectionEnd ?? props.draft.length;
               const text = event.clipboardData.getData("text");
-              const used = [...props.placed.map((item) => item.text), props.draft].join(" ");
-              const filtered = filterIncoming(props.name, used, text, props.lang);
-              if (filtered.blocked) props.onBlock(filtered.blockedChar);
-              props.onDraft(props.draft + filtered.accepted);
+              const candidate = spliceDraft(props.draft, start, end, text);
+              commitCandidate(candidate, start + text.length);
             }}
           />
         </div>

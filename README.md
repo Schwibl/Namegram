@@ -24,7 +24,7 @@ Compose EN or RU sentences strictly from the letters of your name. A Rust engine
 * `GET /api/health` returns `ok`, glossary counts, and `morphConfigured`.
 * `POST /api/words` accepts `{ name, lang, usedText, query, offset, limit }` and returns remaining tiles, grouped chips, totals, `elapsedUs`, and `dictionarySize`.
 * `POST /api/validate` checks `{ name, lang, text }` and reports excess letters.
-* `POST /api/morph` and `POST /api/morph-target` accept `{ lang, sentence }` and return a tiny grammatical target for the next noun, verb, and adjective.
+* `POST /api/morph` accepts `{ lang, sentence }` and returns a tiny grammatical target for the next noun, verb, and adjective.
 
 Chip payloads are paginated. Default page size is 48 per group. Search and load more keep responses small.
 
