@@ -32,9 +32,9 @@ Chip payloads are paginated. Default page size is 48 per group. Search and load 
 
 English uses Open English WordNet 2026 (CC BY 4.0), curated with the MIT FrequencyWords list:
 
-* nouns: 16250
-* verbs: 5636
-* adjectives: 6849
+* nouns: 16069
+* verbs: 5633
+* adjectives: 6829
 
 Russian uses OpenRussian (CC BY-SA 4.0), curated with the MIT FrequencyWords list:
 

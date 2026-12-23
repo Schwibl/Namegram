@@ -43,7 +43,7 @@ export function TopBar(props: {
             {props.copy.langRu}
           </button>
         </div>
-        <div className="latency-pill">
+        <div className="latency-pill" title={props.copy.speed} aria-label={`${props.copy.speed}: ${formatLatency(props.elapsedUs)}`}>
           <span key={props.tick} className={`latency-dot ${props.tick > 0 ? "is-tick" : ""}`} aria-hidden="true" />
           <span>{formatLatency(props.elapsedUs)}</span>
         </div>

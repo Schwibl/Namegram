@@ -29,8 +29,40 @@ RU_SKIP = {
 }
 
 
+EN_SHORT = {
+    "am",
+    "an",
+    "as",
+    "at",
+    "be",
+    "by",
+    "do",
+    "go",
+    "he",
+    "hi",
+    "if",
+    "in",
+    "is",
+    "it",
+    "me",
+    "my",
+    "no",
+    "of",
+    "ok",
+    "on",
+    "or",
+    "so",
+    "to",
+    "up",
+    "us",
+    "we",
+}
+
+
 def skip_en(word):
-    return word in EN_SKIP
+    if word in EN_SKIP:
+        return True
+    return len(word) == 2 and word not in EN_SHORT
 
 
 def skip_ru(word):

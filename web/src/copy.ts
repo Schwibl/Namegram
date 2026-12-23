@@ -15,6 +15,7 @@ export type Copy = {
   search: string;
   loadMore: string;
   remaining: string;
+  speed: string;
   left: (n: number) => string;
   morph: string;
   morphOff: string;
@@ -51,6 +52,7 @@ const EN: Copy = {
   search: "Search chips",
   loadMore: "Load more",
   remaining: "Remaining letters",
+  speed: "Rust lookup",
   left: (n) => `${n} left`,
   morph: "Shape shift",
   morphOff: "Morphology stays offline until GEMINI_API_KEY is set. Play stays fully open.",
@@ -87,6 +89,7 @@ const RU: Copy = {
   search: "Поиск слов",
   loadMore: "Ещё слова",
   remaining: "Осталось букв",
+  speed: "Поиск Rust",
   left: (n) => `Осталось: ${n}`,
   morph: "Формы слова",
   morphOff: "Морфология выключена пока нет GEMINI_API_KEY. Игра работает полностью.",

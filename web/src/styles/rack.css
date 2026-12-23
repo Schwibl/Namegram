@@ -104,7 +104,7 @@
   color: var(--subtle);
   border: 1.5px dashed var(--line-strong);
   box-shadow: none;
-  opacity: 0.42;
+  opacity: 0.55;
 }
 
 .tile.is-spent .tile__count {

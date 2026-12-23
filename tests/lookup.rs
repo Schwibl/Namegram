@@ -17,6 +17,22 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
     assert!(result.dictionary_size >= 15000);
     assert!(result.totals.nouns + result.totals.verbs + result.totals.adjectives > 0);
     assert!(result.elapsed_us < 50_000);
+    let leftover = find_words(WordsQuery {
+        name: "Ruslan Ershov",
+        lang: Lang::En,
+        used_text: "overhaul",
+        query: "",
+        offset: 0,
+        limit: 48,
+    });
+    assert!(
+        !leftover
+            .groups
+            .nouns
+            .items
+            .iter()
+            .any(|word| word == "ss" || word == "rn")
+    );
     for word in result
         .groups
         .nouns

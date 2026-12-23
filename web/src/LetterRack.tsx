@@ -32,7 +32,7 @@ export function LetterRack(props: {
               data-letter={tile.letter}
             >
               {tile.letter.toUpperCase()}
-              {tile.total > 1 && <span className="tile__count">{tile.left}</span>}
+              <span className="tile__count">{tile.left}</span>
             </div>
           ))}
         </div>
