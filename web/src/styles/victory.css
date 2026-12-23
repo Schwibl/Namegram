@@ -32,7 +32,8 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 660px;
+  max-width: min(660px, 100%);
+  max-height: calc(100dvh - 32px);
   border-radius: 24px;
   padding: 3px;
   overflow: visible;
@@ -54,11 +55,16 @@
   background: #0e161b;
   border-radius: 21px;
   padding: 28px 22px;
+  width: 100%;
+  max-width: min(654px, calc(100vw - 32px));
+  min-width: 0;
+  box-sizing: border-box;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  max-height: calc(100dvh - 38px);
   overflow: visible;
 }
 

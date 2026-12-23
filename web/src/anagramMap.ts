@@ -30,6 +30,26 @@ export function sentenceFromWords(words: string[]): string {
   return words.join(" ");
 }
 
+export type WordGroup = {
+  start: number;
+  end: number;
+};
+
+export function splitWords(glyphs: Glyph[]): WordGroup[] {
+  const groups: WordGroup[] = [];
+  let start = -1;
+  glyphs.forEach((glyph, index) => {
+    if (glyph.ch === " ") {
+      if (start >= 0) groups.push({ start, end: index });
+      start = -1;
+      return;
+    }
+    if (start < 0) start = index;
+  });
+  if (start >= 0) groups.push({ start, end: glyphs.length });
+  return groups;
+}
+
 export function mapAnagramLetters(name: string, sentence: string, lang: Lang): AnagramMap {
   const source = glyphsOf(name, lang);
   const dest = glyphsOf(sentence, lang);

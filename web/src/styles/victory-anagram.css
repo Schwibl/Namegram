@@ -1,5 +1,8 @@
 .victory-anagram {
+  --win-name-size: clamp(26px, 5vw, 52px);
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14,17 +17,31 @@
   overflow: visible;
 }
 
+.victory-anagram__word {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.victory-anagram__chunk {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+
 .victory-anagram__name {
   margin: 0;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2px 4px;
+  gap: 2px 8px;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(32px, 6.8vw, 66px);
-  line-height: 1.15;
+  font-size: var(--win-name-size);
+  line-height: 1.12;
   color: #f6f3ea;
   text-shadow: 0 0 16px rgba(255, 210, 43, 0.45);
 }
@@ -43,10 +60,13 @@
   opacity: 1;
 }
 
-.victory-anagram__sentence {
+.victory__sentence.victory-anagram__sentence {
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
-  gap: 2px 3px;
-  font-size: clamp(24px, 4.8vw, 46px);
+  gap: 2px 8px;
+  font-size: calc(var(--win-name-size) * 1.3);
+  line-height: 1.12;
 }
 
 .victory-anagram__slot {
@@ -86,7 +106,7 @@
 
 @media (max-width: 699px) {
   .victory-anagram__name,
-  .victory-anagram__sentence {
+  .victory__sentence.victory-anagram__sentence {
     padding: 0 4px;
   }
 }

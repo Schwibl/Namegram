@@ -1,6 +1,7 @@
 import { prefersReducedMotion } from "./motion";
 import { spawnSparks } from "./particles";
 import type { LetterPair } from "../anagramMap";
+import { fitVictoryText } from "../victoryFit";
 
 let generation = 0;
 let animations: Animation[] = [];
@@ -52,6 +53,7 @@ export async function playAnagramSlide(
   const gen = generation;
   await settle();
   if (generation !== gen) return;
+  fitVictoryText(root);
   const host = root.querySelector(".victory-slide") ?? root;
   const stagger = Math.min(45, Math.floor(1100 / Math.max(pairs.length - 1, 1)));
   const duration = Math.min(700, 1800 - stagger * Math.max(pairs.length - 1, 0));
@@ -92,7 +94,7 @@ export async function playAnagramSlide(
         .then(() => {
           if (generation !== gen) return;
           onLand(pair.destIndex);
-          spawnSparks(center(end).x, center(end).y, "#FFD22B", 8);
+          spawnSparks(center(end).x, center(end).y, "#FFD22B", 8, true);
           copy.remove();
         })
         .catch(() => undefined);

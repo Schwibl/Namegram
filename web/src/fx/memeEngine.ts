@@ -102,12 +102,12 @@ export function burstStickers(
   radius: number,
 ): void {
   for (let i = 0; i < count; i += 1) {
-    const angle = (Math.PI * 2 * i) / count + rand(-0.3, 0.3);
-    const dist = radius * rand(0.45, 1);
+    const angle = (Math.PI * 2 * i) / count + rand(-0.22, 0.22);
+    const dist = radius * rand(0.75, 1.15);
     sticker(
       pick(pool),
-      x + Math.cos(angle) * dist * 0.35,
-      y + Math.sin(angle) * dist * 0.28,
+      x + Math.cos(angle) * dist * 0.12,
+      y + Math.sin(angle) * dist * 0.1,
       rand(sizeMin, sizeMax),
       true,
       life,

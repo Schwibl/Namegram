@@ -39,15 +39,25 @@ export function resizeCanvas(): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-export function spawnSparks(x: number, y: number, color: string, count = 14): void {
-  spawnBurst(x, y, [color, "#F6F3EA"], count);
+export function sparkSpeed(mobile: boolean, local = false): number {
+  if (local) return 140 + Math.random() * 160;
+  return mobile ? 300 + Math.random() * 420 : 420 + Math.random() * 560;
 }
 
-export function spawnBurst(x: number, y: number, colors: string[], count = 24): void {
+export function sparkLife(local = false): number {
+  return local ? 0.32 + Math.random() * 0.18 : 0.55 + Math.random() * 0.37;
+}
+
+export function spawnSparks(x: number, y: number, color: string, count = 14, local = false): void {
+  spawnBurst(x, y, [color, "#F6F3EA"], count, local);
+}
+
+export function spawnBurst(x: number, y: number, colors: string[], count = 24, local = false): void {
   if (prefersReducedMotion()) return;
+  const mobile = window.innerWidth < 700;
   for (let i = 0; i < count; i += 1) {
     const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-    const speed = 180 + Math.random() * 280;
+    const speed = sparkSpeed(mobile, local);
     particles.push({
       kind: i % 5 === 0 ? "diamond" : "spark",
       x,
@@ -59,7 +69,7 @@ export function spawnBurst(x: number, y: number, colors: string[], count = 24): 
       h: 9,
       color: colors[i % colors.length] ?? "#F6F3EA",
       life: 0,
-      maxLife: 0.38 + Math.random() * 0.28,
+      maxLife: sparkLife(local),
       rot: Math.random() * Math.PI,
       vr: (Math.random() - 0.5) * 10,
       flutter: 0,
@@ -150,7 +160,7 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle, dt: number): v
   const t = p.life / p.maxLife;
   if (p.kind === "spark") {
     p.vy += 520 * dt;
-    p.vx *= 0.93;
+    p.vx *= Math.pow(0.97, dt * 60);
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     ctx.globalAlpha = 1 - t;

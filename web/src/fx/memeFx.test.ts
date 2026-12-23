@@ -50,6 +50,45 @@ describe("meme fx engine", () => {
     expect(document.querySelectorAll(".meme-sticker").length).toBeGreaterThan(0);
   });
 
+  it("fans pick stickers far from the burst center", () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
+    playPickMeme(400, 300, "#FF6B2C");
+    const stickers = [...document.querySelectorAll(".meme-sticker")] as HTMLElement[];
+    const flights = stickers.map((node) => {
+      const dx = parseFloat(node.style.getPropertyValue("--dx"));
+      const dy = parseFloat(node.style.getPropertyValue("--dy"));
+      return Math.hypot(dx, dy);
+    });
+    expect(Math.max(...flights)).toBeGreaterThan(300);
+    expect(flights.filter((dist) => dist > 280).length).toBeGreaterThan(3);
+    const life = parseFloat(stickers[0]?.style.animationDuration ?? "0");
+    expect(life).toBeGreaterThanOrEqual(850);
+    expect(life).toBeLessThanOrEqual(1050);
+  });
+
+  it("sprays consecutive filter gifs on alternating angles", () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
+    let now = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const input = document.querySelector(".card-filter__input") as HTMLElement;
+    playFilterMeme(input);
+    now = 1040;
+    playFilterMeme(input);
+    const stickers = [...document.querySelectorAll(".meme-sticker")] as HTMLElement[];
+    expect(stickers.length).toBe(2);
+    const angles = stickers.map((node) => {
+      const dx = parseFloat(node.style.getPropertyValue("--dx"));
+      const dy = parseFloat(node.style.getPropertyValue("--dy"));
+      return Math.atan2(dy, dx);
+    });
+    expect(Math.abs(angles[0]! - angles[1]!)).toBeGreaterThan(0.3);
+    const dist = Math.hypot(
+      parseFloat(stickers[0]!.style.getPropertyValue("--dx")),
+      parseFloat(stickers[0]!.style.getPropertyValue("--dy")),
+    );
+    expect(dist).toBeGreaterThan(180);
+  });
+
   it("lets rapid filter typing through a 28ms gate", () => {
     let now = 1000;
     vi.spyOn(performance, "now").mockImplementation(() => now);

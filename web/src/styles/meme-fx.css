@@ -17,7 +17,7 @@
 .meme-sticker {
   object-fit: contain;
   filter: drop-shadow(0 0 10px #ffd22b) drop-shadow(0 0 18px #ff4d8d);
-  animation: memePop 1200ms cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+  animation: memePop 1200ms cubic-bezier(0.08, 0.92, 0.22, 1) forwards;
 }
 
 .meme-sticker.is-pixel,
@@ -86,15 +86,15 @@
 
 @keyframes memePop {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
-  10% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
-  75% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--spin, 0deg)); }
+  8% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px) * 0.22), calc(-50% + var(--dy, -48px) * 0.22)) scale(1.15); }
+  72% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px) * 0.86), calc(-50% + var(--dy, -48px) * 0.86)) scale(1) rotate(var(--spin, 0deg)); }
   100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -48px))) scale(0.72) rotate(var(--spin, 12deg)); }
 }
 
 @keyframes memeSpin {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
-  10% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(40deg); }
-  75% { opacity: 1; transform: translate(-50%, -50%) scale(1.04) rotate(220deg); }
+  8% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px) * 0.22), calc(-50% + var(--dy, -64px) * 0.22)) scale(1.15) rotate(40deg); }
+  72% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px) * 0.86), calc(-50% + var(--dy, -64px) * 0.86)) scale(1.04) rotate(220deg); }
   100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -64px))) scale(0.78) rotate(var(--spin, 420deg)); }
 }
 
