@@ -21,7 +21,7 @@ EN_BOGUS = {
 EN_FALSE_CMP = {
     "slaver", "loner", "liver", "downer", "bother", "outsider", "teenager",
     "founder", "opener", "porter", "slacker", "goner", "easter", "liter",
-    "outer", "peter", "modest", "faber",
+    "outer", "peter", "modest", "faber", "oliver", "homer",
 }
 EN_NO_CMP = {"out", "pet", "mod", "fab"}
 
