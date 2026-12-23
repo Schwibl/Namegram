@@ -30,7 +30,8 @@
   100% { transform: rotate(360deg) scale(1); }
 }
 
-.cards-grid.is-grid-shake { animation: gridShake 180ms ease-out; }
+.cards-grid.is-grid-shake,
+.cat-card.is-grid-shake { animation: gridShake 180ms ease-out; }
 
 @keyframes gridShake {
   0%, 100% { transform: translate(0, 0); }

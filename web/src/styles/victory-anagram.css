@@ -1,0 +1,103 @@
+.victory-anagram {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(36px, 6vw, 68px);
+}
+
+.victory-slide {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.victory-anagram__name {
+  margin: 0;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 4px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(32px, 6.8vw, 66px);
+  line-height: 1.15;
+  color: #f6f3ea;
+  text-shadow: 0 0 16px rgba(255, 210, 43, 0.45);
+}
+
+.victory-anagram__source,
+.victory-anagram__sep,
+.victory-anagram__slot {
+  display: inline-block;
+  min-width: 0.62em;
+  text-align: center;
+}
+
+.victory-anagram__sep,
+.victory-anagram__slot.is-sep {
+  min-width: 0.38em;
+  opacity: 1;
+}
+
+.victory-anagram__sentence {
+  max-width: 100%;
+  gap: 2px 3px;
+  font-size: clamp(24px, 4.8vw, 46px);
+}
+
+.victory-anagram__slot {
+  opacity: 0.12;
+  color: #f6f3ea;
+  -webkit-text-stroke: 1px rgba(246, 243, 234, 0.35);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.victory-anagram__slot.is-landed {
+  opacity: 1;
+  color: transparent;
+  background: linear-gradient(100deg, var(--bg-tile) 15%, var(--adj) 48%, var(--verb) 76%, var(--bg-tile) 98%);
+  background-clip: text;
+  -webkit-text-stroke: 0;
+  animation: slotPop 180ms var(--ease-pop);
+}
+
+.victory-anagram__fly {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1;
+  color: #ffe9a0;
+  text-shadow: 0 0 14px #ffd22b, 0 0 22px #00d4b8;
+  text-transform: uppercase;
+}
+
+@keyframes slotPop {
+  0% { transform: scale(0.86); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 699px) {
+  .victory-anagram__name,
+  .victory-anagram__sentence {
+    padding: 0 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .victory-anagram__slot,
+  .victory-anagram__slot.is-landed,
+  .victory-anagram__fly {
+    animation: none;
+    transition: none;
+  }
+
+  .victory-anagram__fly { display: none; }
+}

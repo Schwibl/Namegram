@@ -46,6 +46,7 @@ export type Copy = {
   copy: string;
   copied: string;
   replay: string;
+  playAgain: string;
   edit: string;
   stamp: string;
   yoNote: string;
@@ -105,6 +106,7 @@ const EN: Copy = {
   copy: "Copy sentence",
   copied: "Copied!",
   replay: "Replay FX",
+  playAgain: "Play again",
   edit: "Keep editing",
   stamp: "100% Exact Anagram",
   yoNote: "Yo is counted as ye.",
@@ -116,7 +118,7 @@ const EN: Copy = {
   liveWin: "Complete anagram. All letters used.",
   noLetter: (ch) => `No ${ch} left`,
   exhausted: (ch, total) => `No more ${ch} (${total}/${total} used)`,
-  meta: (name, total, ms) => `${name} · ${total}/${total} letters · ${ms}`,
+  meta: (_name, total, ms) => `${total}/${total} letters · ${ms}`,
 };
 
 const RU: Copy = {
@@ -163,7 +165,8 @@ const RU: Copy = {
   morphEmpty: "Нет законных форм на оставшиеся буквы.",
   copy: "Скопировать",
   copied: "Скопировано!",
-  replay: "Повторить",
+  replay: "Ещё эффекты",
+  playAgain: "Начать заново",
   edit: "Редактировать",
   stamp: "100% точная анаграмма",
   yoNote: "Буква ё считается как е.",
@@ -175,7 +178,7 @@ const RU: Copy = {
   liveWin: "Точная анаграмма. Все буквы использованы.",
   noLetter: (ch) => `Буквы «${ch}» нет в остатке`,
   exhausted: (ch, total) => `Все «${ch}» уже заняты (${total}/${total})`,
-  meta: (name, total, ms) => `${name} · ${total}/${total} букв · ${ms}`,
+  meta: (_name, total, ms) => `${total}/${total} букв · ${ms}`,
 };
 
 export function copyFor(lang: Lang): Copy {

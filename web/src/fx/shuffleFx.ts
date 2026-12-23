@@ -73,6 +73,9 @@ export function playCardShuffle(button: HTMLElement, cat: BoardCat): void {
   ring(x, y, CAT_COLOR[cat], 0, 72);
   spawnSparks(x, y, CAT_COLOR[cat], 16);
   playShuffleMemes(x, y, false);
+  const card = button.closest(".cat-card");
+  card?.classList.add("is-grid-shake");
+  later(() => card?.classList.remove("is-grid-shake"), 180, gen);
 }
 
 export function playAllShuffle(button: HTMLElement): void {
