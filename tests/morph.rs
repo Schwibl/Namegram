@@ -60,19 +60,44 @@ fn request_payload_includes_schema_and_token_budget() {
     let schema = &config["responseSchema"];
     assert_eq!(schema, &morph_response_schema());
     assert_eq!(schema["type"], "OBJECT");
-    for slot in ["noun", "verb", "adj"] {
-        assert_eq!(schema["properties"][slot]["type"], "OBJECT");
-        for field in ["number", "case", "gender", "tense", "person"] {
-            assert_eq!(
-                schema["properties"][slot]["properties"][field]["type"],
-                "STRING"
-            );
-        }
-    }
     let required = schema["required"].as_array().unwrap();
     for slot in ["noun", "verb", "adj"] {
         assert!(required.iter().any(|item| item == slot));
+        assert_eq!(schema["properties"][slot]["type"], "OBJECT");
     }
+    assert_eq!(
+        schema["properties"]["noun"]["properties"]["number"]["enum"],
+        serde_json::json!(["sg", "pl"])
+    );
+    assert_eq!(
+        schema["properties"]["verb"]["properties"]["tense"]["enum"],
+        serde_json::json!(["inf", "past", "pres", "fut", "ing", "gerund", "imp"])
+    );
+    assert_eq!(
+        schema["properties"]["adj"]["properties"]["number"]["enum"],
+        serde_json::json!(["sg", "pl"])
+    );
+    assert!(
+        schema["properties"]["noun"]["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|item| item == "number")
+    );
+    assert!(
+        schema["properties"]["verb"]["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|item| item == "tense")
+    );
+    assert!(
+        schema["properties"]["adj"]["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|item| item == "number")
+    );
 }
 
 #[test]
@@ -95,4 +120,20 @@ fn rejects_empty_array_truncated_and_malformed_json() {
     assert!(parse_morph_json("[]").is_err());
     assert!(parse_morph_json(r#"{"noun":{"number":"pl""#).is_err());
     assert!(parse_morph_json("not json").is_err());
+}
+
+#[test]
+fn rejects_empty_incomplete_and_blank_morph_objects() {
+    let blank = r#"{"noun":{"number":"","case":"","gender":"","tense":"","person":""},"verb":{"number":"","case":"","gender":"","tense":"","person":""},"adj":{"number":"","case":"","gender":"","tense":"","person":""}}"#;
+    for raw in [
+        "{}",
+        "[{}]",
+        r#"{"noun":{}}"#,
+        r#"{"noun":[]}"#,
+        r#"{"noun":{"number":"pl"},"adj":{"number":"pl"}}"#,
+        r#"{"noun":{"number":"pl"},"verb":{"tense":"pres"}}"#,
+        blank,
+    ] {
+        assert!(parse_morph_json(raw).is_err(), "{raw}");
+    }
 }

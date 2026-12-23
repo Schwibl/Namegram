@@ -43,24 +43,49 @@ pub fn morph_response_schema() -> Value {
     json!({
         "type": "OBJECT",
         "properties": {
-            "noun": slot_schema(),
-            "verb": slot_schema(),
-            "adj": slot_schema()
+            "noun": noun_schema(),
+            "verb": verb_schema(),
+            "adj": adj_schema()
         },
         "required": ["noun", "verb", "adj"]
     })
 }
 
-fn slot_schema() -> Value {
+fn noun_schema() -> Value {
     json!({
         "type": "OBJECT",
         "properties": {
-            "number": { "type": "STRING" },
-            "case": { "type": "STRING" },
-            "gender": { "type": "STRING" },
-            "tense": { "type": "STRING" },
-            "person": { "type": "STRING" }
-        }
+            "number": { "type": "STRING", "enum": ["sg", "pl"] },
+            "case": { "type": "STRING", "description": "nom|gen|dat|acc|inst|prep or empty" },
+            "gender": { "type": "STRING", "description": "m|f|n or empty" }
+        },
+        "required": ["number"]
+    })
+}
+
+fn verb_schema() -> Value {
+    json!({
+        "type": "OBJECT",
+        "properties": {
+            "tense": { "type": "STRING", "enum": ["inf", "past", "pres", "fut", "ing", "gerund", "imp"] },
+            "number": { "type": "STRING", "description": "sg|pl or empty" },
+            "person": { "type": "STRING", "description": "1|2|3 or empty" },
+            "gender": { "type": "STRING", "description": "m|f|n or empty" }
+        },
+        "required": ["tense"]
+    })
+}
+
+fn adj_schema() -> Value {
+    json!({
+        "type": "OBJECT",
+        "properties": {
+            "number": { "type": "STRING", "enum": ["sg", "pl"] },
+            "case": { "type": "STRING", "description": "nom|gen|dat|acc|inst|prep or empty" },
+            "gender": { "type": "STRING", "description": "m|f|n or empty" },
+            "tense": { "type": "STRING", "description": "base|comparative|superlative or empty" }
+        },
+        "required": ["number"]
     })
 }
 
@@ -71,10 +96,42 @@ pub fn parse_morph_json(text: &str) -> Result<MorphTarget, String> {
         Value::Array(mut items) if items.len() == 1 => items.remove(0),
         other => other,
     };
-    if !value.is_object() {
+    let object = value
+        .as_object()
+        .ok_or_else(|| "gemini parse failed".to_string())?;
+    for slot in ["noun", "verb", "adj"] {
+        if !object.get(slot).is_some_and(Value::is_object) {
+            return Err("gemini parse failed".to_string());
+        }
+    }
+    let target: MorphTarget =
+        serde_json::from_value(value).map_err(|_| "gemini parse failed".to_string())?;
+    if morph_fields_empty(&target) {
         return Err("gemini parse failed".to_string());
     }
-    serde_json::from_value(value).map_err(|_| "gemini parse failed".to_string())
+    Ok(target)
+}
+
+fn morph_fields_empty(target: &MorphTarget) -> bool {
+    [
+        &target.noun.number,
+        &target.noun.case,
+        &target.noun.gender,
+        &target.noun.tense,
+        &target.noun.person,
+        &target.verb.number,
+        &target.verb.case,
+        &target.verb.gender,
+        &target.verb.tense,
+        &target.verb.person,
+        &target.adj.number,
+        &target.adj.case,
+        &target.adj.gender,
+        &target.adj.tense,
+        &target.adj.person,
+    ]
+    .iter()
+    .all(|field| field.trim().is_empty())
 }
 
 pub async fn suggest_target(lang: Lang, sentence: &str) -> Result<MorphTarget, String> {
@@ -118,15 +175,21 @@ pub async fn suggest_target(lang: Lang, sentence: &str) -> Result<MorphTarget, S
 }
 
 fn build_prompt(lang: Lang, sentence: &str) -> String {
-    let lang_name = match lang {
-        Lang::En => "English",
-        Lang::Ru => "Russian",
-    };
-    format!(
-        "Return tiny JSON only for the next {lang_name} word slots after this sentence: {sentence}. \
-Schema: {{\"noun\":{{\"number\":\"sg|pl\",\"case\":\"nom|gen|dat|acc|inst|prep\",\"gender\":\"m|f|n\"}},\
-\"verb\":{{\"tense\":\"inf|past|pres|ing|imp\",\"number\":\"sg|pl\",\"person\":\"1|2|3\",\"gender\":\"m|f|n\"}},\
-\"adj\":{{\"number\":\"sg|pl\",\"case\":\"nom|gen|dat|acc|inst|prep\",\"gender\":\"m|f|n\",\"tense\":\"base|comparative|superlative\"}}}}. \
-Use empty strings when unknown. No extra keys."
-    )
+    match lang {
+        Lang::En => format!(
+            "Return JSON only for the most likely next English noun, verb, and adjective forms after this sentence: {sentence}. \
+Never leave noun.number, verb.tense, or adj.number empty. \
+noun.number is sg or pl. verb.tense is inf, past, pres, fut, ing, gerund, or imp. adj.number is sg or pl. adj.tense is base, comparative, or superlative. \
+Use empty strings only for fields that do not apply in English, such as case, gender, person, and unused number or tense. \
+Example: two suns -> noun.number=pl, verb.tense=pres, adj.number=pl, adj.tense=base. No extra keys."
+        ),
+        Lang::Ru => format!(
+            "Return JSON only for the most likely next Russian noun, verb, and adjective forms after this sentence: {sentence}. \
+Never leave noun.number, verb.tense, or adj.number empty. \
+noun and adj use number sg or pl, case nom gen dat acc inst or prep, gender m f or n. \
+verb uses tense inf past pres fut ing gerund or imp, number sg or pl, person 1 2 or 3, gender m f or n. \
+adj.tense is base, comparative, or superlative. \
+Example: синий слон -> noun.number=sg, case=nom, gender=m, verb.tense=pres, person=3, number=sg, adj.number=sg, case=nom, gender=m, tense=base. No extra keys."
+        ),
+    }
 }
