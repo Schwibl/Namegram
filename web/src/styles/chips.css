@@ -113,16 +113,19 @@
 .chip {
   min-height: 44px;
   min-width: 44px;
-  padding: 0 14px;
+  max-width: 100%;
+  padding: 6px 14px;
   border: 0;
   border-radius: var(--r-chip);
   font-family: var(--font-body);
   font-size: 15px;
   font-weight: 700;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .chip[data-cat="noun"] { background: var(--noun); box-shadow: 0 4px 0 var(--noun-bevel); }
@@ -155,6 +158,8 @@
   font-family: var(--font-mono);
   font-size: 10px;
   opacity: 0.85;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .chip__star { color: var(--fizz); font-size: 11px; }

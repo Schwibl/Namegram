@@ -80,11 +80,20 @@ def first_form(value):
     return word if ru_ok(word) else ""
 
 
-RU_SPELL = re.compile(r"[жшчщ][яюы]|щ(ого|ому|ое|ой|ом|ою|ым|ыми|ых|ы)")
+RU_SPELL = re.compile(r"[жчшщ]я|[жчшщ]ы|[чщ]ю|[аяую]ющо(?:го|му|е|й|м)|що(?:го|му|е|ою)|щы|щями")
+RU_JUNK = {
+    "постоялеца", "обломока", "двоек", "пя", "па", "протестир", "забеспокоитсья",
+    "неподходящого", "неподходящому", "неподходящое", "неподходящой", "неподходящом",
+    "неподходящый", "пугающого", "пугающями", "ое", "графтк", "кинжный",
+}
+RU_PAST = {1, 2, 3, 4}
+RU_SHORT = {25, 26, 27, 28}
 
 
 def ru_spelling_ok(word):
-    if not word or RU_SPELL.search(word):
+    if not word or word in RU_JUNK or RU_SPELL.search(word):
+        return False
+    if "неподходящо" in word or "пугающо" in word or "пугающя" in word:
         return False
     if word.endswith("сья") or word.endswith("тсья"):
         return False
@@ -94,17 +103,25 @@ def ru_spelling_ok(word):
 def ru_lemma_ok(kind, lemma):
     if not ru_ok(lemma) or not ru_spelling_ok(lemma):
         return False
-    if kind == "verbs" and not lemma.endswith(("ться", "тись", "чь", "ти", "ть")):
+    if kind == "verbs" and not lemma.endswith(("ться", "тись", "чься", "чь", "ти", "ть")):
         return False
     return True
 
 
-def ru_form_ok(word, lemma, slot):
+def ru_form_ok(word, lemma, slot, kind=""):
     if not ru_spelling_ok(word):
         return False
-    if len(lemma) >= 5 and len(word) < 3:
+    if lemma == "забрало" and word == "забрал":
         return False
-    if word != lemma and lemma.startswith(word) and len(lemma) - len(word) >= 3:
+    if len(word) < 3 and word != lemma:
+        return False
+    free = (kind == "verbs" and slot in RU_PAST) or (kind == "adjectives" and slot in RU_SHORT)
+    if (
+        not free
+        and word != lemma
+        and lemma.startswith(word)
+        and len(lemma) - len(word) >= 3
+    ):
         return False
     if slot == 0 and word != lemma:
         return False
@@ -116,7 +133,7 @@ def ru_paradigm(kind, row, lemma):
     slots = NOUN_SLOTS if kind == "nouns" else VERB_SLOTS if kind == "verbs" else ADJ_SLOTS
     for col, slot in slots.items():
         word = first_form(row.get(col, ""))
-        if ru_form_ok(word, lemma, slot):
+        if ru_form_ok(word, lemma, slot, kind):
             forms[slot] = word
     gender = {"m": 1, "f": 2, "n": 3}.get((row.get("gender") or "").strip(), 0)
     return forms, gender
