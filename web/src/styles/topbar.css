@@ -93,6 +93,12 @@
   font-size: 14px;
 }
 
+@media (max-width: 959px) {
+  .name-box__input::placeholder {
+    font-size: 11px;
+  }
+}
+
 .meta {
   grid-area: meta;
   display: flex;

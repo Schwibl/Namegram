@@ -13,7 +13,7 @@ export function foldChar(ch: string, lang: Lang): string | null {
 }
 
 export function isSeparator(ch: string): boolean {
-  return /\s/.test(ch) || /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~«»„“”’‘…№]/.test(ch);
+  return /\s/.test(ch) || /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~«»„“”’‘…№\u2010-\u2015]/.test(ch);
 }
 
 export function normalizeLetters(text: string, lang: Lang): string[] {

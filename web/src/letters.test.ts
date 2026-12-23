@@ -32,6 +32,17 @@ describe("letter budget", () => {
     expect(appendWord("sun ", "run")).toBe("sun run ");
   });
 
+  it("treats unicode dashes as free separators", () => {
+    for (const dash of ["\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2015"]) {
+      const filtered = filterIncoming("Ada", "", `Ada${dash}`, "en");
+      expect(filtered.accepted).toBe(`Ada${dash}`);
+      expect(filtered.blocked).toBe(false);
+      const state = applyUsed("Ada", `Ada${dash}`, "en");
+      expect(state.valid).toBe(true);
+      expect(state.remainingLetters).toBe(0);
+    }
+  });
+
   it("keeps punctuation without spending letters", () => {
     const filtered = filterIncoming("Ada", "", "Ada!", "en");
     expect(filtered.accepted).toBe("Ada!");

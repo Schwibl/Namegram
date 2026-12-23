@@ -80,29 +80,33 @@ def first_form(value):
     return word if ru_ok(word) else ""
 
 
-RU_JUNK = {
-    "графтк",
-    "пя",
-    "па",
-    "постоялеца",
-    "обломока",
-    "двоек",
-    "забрал",
-    "неподходящый",
-    "неподходящого",
-    "кинжный",
-    "ое",
-}
+RU_SPELL = re.compile(r"[жшчщ][яюы]|щ(ого|ому|ое|ой|ом|ою|ым|ыми|ых|ы)")
+
+
+def ru_spelling_ok(word):
+    if not word or RU_SPELL.search(word):
+        return False
+    if word.endswith("сья") or word.endswith("тсья"):
+        return False
+    return True
+
+
+def ru_lemma_ok(kind, lemma):
+    if not ru_ok(lemma) or not ru_spelling_ok(lemma):
+        return False
+    if kind == "verbs" and not lemma.endswith(("ться", "тись", "чь", "ти", "ть")):
+        return False
+    return True
 
 
 def ru_form_ok(word, lemma, slot):
-    if not word or word in RU_JUNK:
+    if not ru_spelling_ok(word):
         return False
     if len(lemma) >= 5 and len(word) < 3:
         return False
-    if slot == 0 and word != lemma:
+    if word != lemma and lemma.startswith(word) and len(lemma) - len(word) >= 3:
         return False
-    if "щы" in word or "щю" in word or "жы" in word or "шы" in word:
+    if slot == 0 and word != lemma:
         return False
     return True
 

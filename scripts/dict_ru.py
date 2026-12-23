@@ -4,7 +4,7 @@ import re
 
 from dict_io import DATA, RU_ALPHA, SOURCES, fetch, load_freq, pack_dict, sort_words
 from preps import RU_PREPS, prep_group
-from ru_pack import ru_paradigm
+from ru_pack import ru_lemma_ok, ru_paradigm
 from skip_words import skip_ru
 
 
@@ -54,7 +54,7 @@ def build_ru(cache):
             reader = csv.DictReader(handle, delimiter="\t")
             for row in reader:
                 lemma = ru_norm(row.get("bare", ""))
-                if not ru_ok(lemma) or skip_ru(lemma) or lemma in seen:
+                if not ru_lemma_ok(key, lemma) or skip_ru(lemma) or lemma in seen:
                     continue
                 forms = ru_forms(row)
                 forms.add(lemma)

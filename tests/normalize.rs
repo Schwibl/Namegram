@@ -43,6 +43,14 @@ fn russian_name_duplicate_letters() {
 }
 
 #[test]
+fn unicode_dashes_are_separators() {
+    let mut budget = Budget::from_name("Ada", Lang::En);
+    let excess = budget.apply_used("Ada\u{2014}\u{2013}");
+    assert!(excess.is_empty());
+    assert_eq!(budget.remaining_letters(), 0);
+}
+
+#[test]
 fn unicode_safety_rejects_foreign_letters() {
     let mut budget = Budget::from_name("Ada", Lang::En);
     let excess = budget.apply_used("да");

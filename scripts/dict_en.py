@@ -3,7 +3,7 @@ import re
 import zipfile
 
 from dict_io import DATA, EN_ALPHA, SOURCES, fetch, load_freq, pack_dict, sort_words
-from en_forms import en_paradigm, invert_exc
+from en_forms import EN_CLOSED, en_paradigm, invert_exc
 from preps import EN_PREPS, prep_group
 from skip_words import skip_en
 
@@ -24,7 +24,7 @@ def wordnet_exceptions(path):
         for line in handle:
             parts = line.split()
             if len(parts) >= 2:
-                mapping[parts[0].lower()] = parts[1].lower()
+                mapping.setdefault(parts[0].lower(), []).append(parts[1].lower())
     return mapping
 
 
@@ -42,6 +42,11 @@ def build_en(cache):
     noun_exc = invert_exc(wordnet_exceptions(os.path.join(extract, "noun.exc")))
     verb_exc = invert_exc(wordnet_exceptions(os.path.join(extract, "verb.exc")))
     adj_exc = invert_exc(wordnet_exceptions(os.path.join(extract, "adj.exc")))
+    lemmas = set(EN_CLOSED)
+    for pos_name in ("noun", "verb", "adj", "adv"):
+        path = os.path.join(extract, f"index.{pos_name}")
+        if os.path.isfile(path):
+            lemmas.update(word.lower() for word in wordnet_lemmas(path))
     groups = []
     for pos in ("noun", "verb", "adj"):
         chosen = []
@@ -52,10 +57,12 @@ def build_en(cache):
             lemma = raw.lower()
             if not en_ok(lemma) or skip_en(lemma) or lemma not in freq or lemma in seen:
                 continue
+            if pos == "noun" and (lemma in EN_CLOSED or any(lemma in {base + "s", base + "es"} for base in EN_CLOSED)):
+                continue
             seen.add(lemma)
             forms = {
                 slot: form
-                for slot, form in en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc, freq).items()
+                for slot, form in en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc, freq, lemmas).items()
                 if en_ok(form) or form == lemma
             }
             forms[0] = lemma

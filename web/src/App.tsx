@@ -167,7 +167,7 @@ export function App() {
       <div id="shockwave-a" className="shockwave" aria-hidden="true" />
       <div id="shockwave-b" className="shockwave shockwave--b" aria-hidden="true" />
       <main className="app-shell">
-        <TopBar copy={copy} lang={lang} name={name} elapsedUs={elapsedUs} tick={tick} nameInputId={gateOpen ? "name-input-bar" : "name-input"} onLang={switchLang} onName={(value) => { setName(value); resetPlay(); }} onNameBlur={() => { if (name.trim()) takeSentenceFocus(); }} />
+        <TopBar copy={copy} lang={lang} name={name} sampleName={sampleName} elapsedUs={elapsedUs} tick={tick} nameInputId={gateOpen ? "name-input-bar" : "name-input"} onLang={switchLang} onName={(value) => { setName(value); resetPlay(); }} onNameBlur={() => { if (name.trim()) takeSentenceFocus(); }} />
         <div className="rack-block">
           {(yoFolded(name, lang) || words?.yoFolded) && <p className="note">{copy.yoNote}</p>}
           <LetterRack tiles={local.tiles} title={copy.remaining} empty={copy.emptyName} leftLabel={copy.left(local.remainingLetters)} used={local.totalLetters - local.remainingLetters} total={local.totalLetters} heat={heat} />

@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import type { Copy } from "./copy";
+import { namePrompt } from "./sampleNames";
 import { formatLatency } from "./fx/motion";
 import type { Lang } from "./types";
 
@@ -12,7 +14,16 @@ export function TopBar(props: {
   onName: (name: string) => void;
   onNameBlur: () => void;
   nameInputId: string;
+  sampleName: string;
 }) {
+  const [compact, setCompact] = useState(() => typeof window !== "undefined" && window.innerWidth < 960);
+  useEffect(() => {
+    const sync = () => setCompact(window.innerWidth < 960);
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+  const placeholder = namePrompt(compact ? props.copy.namePromptShort : props.copy.namePrompt, props.sampleName);
   return (
     <header className="topbar">
       <div className="brand">
@@ -30,7 +41,7 @@ export function TopBar(props: {
           id={props.nameInputId}
           className="name-box__input"
           value={props.name}
-          placeholder={props.copy.namePlaceholder}
+          placeholder={placeholder}
           autoComplete="off"
           spellCheck={false}
           onChange={(event) => props.onName(event.target.value)}

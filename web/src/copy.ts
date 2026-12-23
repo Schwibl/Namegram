@@ -7,6 +7,7 @@ export type Copy = {
   nameLabel: string;
   namePlaceholder: string;
   namePrompt: string;
+  namePromptShort: string;
   gateTitle: string;
   gateStart: string;
   gateBrowse: string;
@@ -65,6 +66,7 @@ const EN: Copy = {
   nameLabel: "Name",
   namePlaceholder: "Enter a name",
   namePrompt: "Enter your full name, ex: ",
+  namePromptShort: "ex: ",
   gateTitle: "Enter your name",
   gateStart: "Start",
   gateBrowse: "Browse dictionary",
@@ -123,6 +125,7 @@ const RU: Copy = {
   nameLabel: "Имя",
   namePlaceholder: "Введите имя",
   namePrompt: "Введи полное имя, напр.: ",
+  namePromptShort: "напр.: ",
   gateTitle: "Введи имя",
   gateStart: "Начать",
   gateBrowse: "Смотреть словарь",

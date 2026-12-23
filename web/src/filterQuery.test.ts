@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { insertedCount, sanitizeFilter } from "./filterQuery";
+import { insertedCount, pasteFilter, sanitizeFilter } from "./filterQuery";
 
 describe("filter query sanitizer", () => {
   it("keeps english letters and strips punctuation", () => {
@@ -25,5 +25,11 @@ describe("filter query sanitizer", () => {
   it("counts only newly inserted symbols", () => {
     expect(insertedCount("ov", "ove")).toBe(1);
     expect(insertedCount("ove", "ov")).toBe(0);
+  });
+
+  it("keeps the caret after a mid string paste", () => {
+    const result = pasteFilter("over", 2, 2, "!!zz", "en");
+    expect(result.next).toBe("ovzzer");
+    expect(result.caret).toBe(4);
   });
 });
