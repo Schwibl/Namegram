@@ -3,19 +3,8 @@ import os
 import re
 
 from dict_io import DATA, RU_ALPHA, SOURCES, fetch, load_freq, pack_dict, sort_words
+from ru_pack import ru_paradigm
 from skip_words import skip_ru
-
-SKIP_RU_COLS = {
-    "translations_en",
-    "translations_de",
-    "gender",
-    "partner",
-    "animate",
-    "indeclinable",
-    "sg_only",
-    "pl_only",
-    "aspect",
-}
 
 
 def ru_norm(word):
@@ -29,7 +18,17 @@ def ru_ok(word):
 def ru_forms(row):
     forms = set()
     for key, value in row.items():
-        if not value or key in SKIP_RU_COLS:
+        if not value or key in {
+            "translations_en",
+            "translations_de",
+            "gender",
+            "partner",
+            "animate",
+            "indeclinable",
+            "sg_only",
+            "pl_only",
+            "aspect",
+        }:
             continue
         for part in re.split(r"[;/,]", value):
             word = ru_norm(part)
@@ -48,23 +47,22 @@ def build_ru(cache):
     )
     for key, filename in files:
         path = fetch(key, SOURCES[key], os.path.join(cache, filename))
-        chosen = {}
+        chosen = []
+        seen = set()
         with open(path, encoding="utf-8") as handle:
             reader = csv.DictReader(handle, delimiter="\t")
             for row in reader:
                 lemma = ru_norm(row.get("bare", ""))
-                if not ru_ok(lemma) or skip_ru(lemma):
+                if not ru_ok(lemma) or skip_ru(lemma) or lemma in seen:
                     continue
                 forms = ru_forms(row)
                 forms.add(lemma)
-                lemma_rank = freq.get(lemma, 40000)
-                keep_lemma = lemma in freq or any(form in freq for form in forms)
-                if keep_lemma:
-                    chosen[lemma] = min(chosen.get(lemma, 65535), lemma_rank)
-                for form in forms:
-                    if form in freq and not skip_ru(form):
-                        chosen[form] = min(chosen.get(form, 65535), freq[form])
-        groups.append(sort_words(list(chosen.items())))
+                if lemma not in freq and not any(form in freq for form in forms):
+                    continue
+                seen.add(lemma)
+                paradigm, gender = ru_paradigm(key, row, lemma)
+                chosen.append((lemma, freq.get(lemma, 40000), gender, paradigm))
+        groups.append(sort_words(chosen))
     blob = pack_dict(1, RU_ALPHA, groups)
     out = os.path.join(DATA, "ru.bin")
     with open(out, "wb") as handle:

@@ -1,4 +1,6 @@
-import type { HealthResponse, Lang, MorphResponse, WordsResponse } from "./types";
+import type { HealthResponse, Lang, MorphResponse, MorphTarget, WordsResponse } from "./types";
+
+const morphCache = new Map<string, MorphResponse>();
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(path, {
@@ -23,15 +25,16 @@ export function fetchWords(input: {
   query: string;
   offset: number;
   limit: number;
+  target?: MorphTarget;
 }): Promise<WordsResponse> {
   return post<WordsResponse>("/api/words", input);
 }
 
-export function fetchMorph(input: {
-  lang: Lang;
-  sentence: string;
-  word: string;
-  remaining: { letter: string; left: number }[];
-}): Promise<MorphResponse> {
-  return post<MorphResponse>("/api/morph", input);
+export async function fetchMorph(input: { lang: Lang; sentence: string }): Promise<MorphResponse> {
+  const key = `${input.lang}:${input.sentence.trim().toLowerCase()}`;
+  const hit = morphCache.get(key);
+  if (hit) return hit;
+  const payload = await post<MorphResponse>("/api/morph", input);
+  morphCache.set(key, payload);
+  return payload;
 }

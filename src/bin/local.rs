@@ -65,9 +65,17 @@ async fn route(method: &str, path: &str, body: &str) -> (u16, Value) {
             },
             Err(message) => (400, json!({ "error": message })),
         },
-        (_, "/api/health" | "/api/words" | "/api/validate" | "/api/morph") => {
-            (405, json!({ "error": "Method not allowed" }))
-        }
+        ("POST", "/api/morph-target") => match parse_json::<MorphRequest>(body.as_bytes()) {
+            Ok(parsed) => match morph_payload(parsed).await {
+                Ok(value) => (200, value),
+                Err(message) => (400, json!({ "error": message })),
+            },
+            Err(message) => (400, json!({ "error": message })),
+        },
+        (
+            _,
+            "/api/health" | "/api/words" | "/api/validate" | "/api/morph" | "/api/morph-target",
+        ) => (405, json!({ "error": "Method not allowed" })),
         _ => (404, json!({ "error": "Not found" })),
     }
 }

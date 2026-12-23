@@ -1,15 +1,13 @@
 import type { MouseEvent } from "react";
 import type { Copy } from "./copy";
 import { displayWord, type Cat } from "./sentence";
-import type { Lang, WordsResponse } from "./types";
+import type { Chip, Lang, WordsResponse } from "./types";
 
 export function ChipBoard(props: {
   words: WordsResponse | null;
   copy: Copy;
   lang: Lang;
   tab: Cat;
-  morph: string[];
-  morphBase: string;
   onTab: (tab: Cat) => void;
   onPick: (word: string, cat: Cat, event: MouseEvent<HTMLButtonElement>) => void;
   onMore: () => void;
@@ -49,52 +47,51 @@ export function ChipBoard(props: {
               <span className="group__count">{item.group.total}</span>
             </div>
             <div className="chip-grid">
-              {item.group.items.map((word) => (
-                <button
-                  key={`${item.key}-${word}`}
-                  type="button"
-                  className="chip"
-                  data-cat={item.key}
-                  onClick={(event) => props.onPick(word, item.key, event)}
-                >
-                  {displayWord(word, props.lang)}
-                </button>
+              {item.group.items.map((chip) => (
+                <ChipButton
+                  key={`${item.key}-${chip.lemma}-${chip.text}`}
+                  chip={chip}
+                  cat={item.key}
+                  lang={props.lang}
+                  onPick={props.onPick}
+                />
               ))}
             </div>
           </div>
         ))}
       </section>
-      {props.morph.length > 0 && (
-        <section className="group" data-cat="morph">
-          <div className="group__head">
-            <h2 className="group__title">{props.copy.morph}</h2>
-          </div>
-          <div className="chip-grid">
-            {props.morph.map((word) => (
-              <button
-                key={word}
-                type="button"
-                className="chip"
-                data-morph="true"
-                onClick={(event) => props.onPick(word, "morph", event)}
-              >
-                <span className="chip__star" aria-hidden="true">
-                  ✦
-                </span>
-                <span>{displayWord(word, props.lang)}</span>
-                {props.morphBase && (
-                  <span className="chip__base">← {displayWord(props.morphBase, props.lang)}</span>
-                )}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
       {more && (
         <button type="button" className="btn more-btn" onClick={props.onMore}>
           {props.copy.loadMore}
         </button>
       )}
     </>
+  );
+}
+
+function ChipButton(props: {
+  chip: Chip;
+  cat: Cat;
+  lang: Lang;
+  onPick: (word: string, cat: Cat, event: MouseEvent<HTMLButtonElement>) => void;
+}) {
+  const inflected = props.chip.text !== props.chip.lemma;
+  return (
+    <button
+      type="button"
+      className="chip"
+      data-cat={props.cat}
+      data-morph={inflected ? "true" : "false"}
+      title={inflected ? props.chip.lemma : props.chip.text}
+      onClick={(event) => props.onPick(props.chip.text, props.cat, event)}
+    >
+      {inflected && (
+        <span className="chip__star" aria-hidden="true">
+          ✦
+        </span>
+      )}
+      <span>{displayWord(props.chip.text, props.lang)}</span>
+      {inflected && <span className="chip__base">← {displayWord(props.chip.lemma, props.lang)}</span>}
+    </button>
   );
 }

@@ -2,15 +2,23 @@ use serde::Serialize;
 
 use crate::budget::Budget;
 use crate::dict::{Entry, dictionary, dictionary_size};
+use crate::heuristic::heuristic_target;
 use crate::lang::Lang;
 use crate::normalize::normalize_text;
+use crate::target::MorphTarget;
 
 const DEFAULT_LIMIT: usize = 48;
 const MAX_LIMIT: usize = 80;
 
 #[derive(Clone, Debug, Serialize)]
+pub struct Chip {
+    pub text: String,
+    pub lemma: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
 pub struct WordGroup {
-    pub items: Vec<String>,
+    pub items: Vec<Chip>,
     pub total: usize,
     pub offset: usize,
     pub limit: usize,
@@ -29,6 +37,7 @@ pub struct WordsResult {
     pub dictionary_size: usize,
     pub yo_folded: bool,
     pub valid: bool,
+    pub target: MorphTarget,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -52,6 +61,7 @@ pub struct WordsQuery<'a> {
     pub query: &'a str,
     pub offset: usize,
     pub limit: usize,
+    pub target: Option<MorphTarget>,
 }
 
 pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
@@ -65,34 +75,21 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
     let query = normalize_text(input.query, input.lang);
     let query_text: String = query.letters.iter().collect();
     let limit = input.limit.clamp(1, MAX_LIMIT);
-    let offset = input.offset;
-    let nouns = collect(
-        &dict.nouns,
-        &remaining,
+    let target = input
+        .target
+        .unwrap_or_else(|| heuristic_target(input.lang, input.used_text));
+    let ru = input.lang == Lang::Ru;
+    let ctx = CollectCtx {
+        remaining: &remaining,
         mask,
-        &query_text,
-        offset,
+        query: &query_text,
+        offset: input.offset,
         limit,
         valid,
-    );
-    let verbs = collect(
-        &dict.verbs,
-        &remaining,
-        mask,
-        &query_text,
-        offset,
-        limit,
-        valid,
-    );
-    let adjectives = collect(
-        &dict.adjectives,
-        &remaining,
-        mask,
-        &query_text,
-        offset,
-        limit,
-        valid,
-    );
+    };
+    let nouns = collect(&dict.nouns, target.noun_slot(ru), &ctx);
+    let verbs = collect(&dict.verbs, target.verb_slot(ru), &ctx);
+    let adjectives = collect(&dict.adjectives, target.adj_slot(ru), &ctx);
     WordsResult {
         remaining: budget.tiles(),
         remaining_letters: budget.remaining_letters(),
@@ -112,6 +109,7 @@ pub fn find_words(input: WordsQuery<'_>) -> WordsResult {
         dictionary_size: dictionary_size(input.lang),
         yo_folded: budget.yo_folded,
         valid,
+        target,
     }
 }
 
@@ -119,48 +117,61 @@ pub fn default_limit() -> usize {
     DEFAULT_LIMIT
 }
 
-fn collect(
-    entries: &[Entry],
-    remaining: &[u8],
+struct CollectCtx<'a> {
+    remaining: &'a [u8],
     mask: u64,
-    query: &str,
+    query: &'a str,
     offset: usize,
     limit: usize,
     valid: bool,
-) -> WordGroup {
-    if !valid {
+}
+
+fn collect(entries: &[Entry], slot: u8, ctx: &CollectCtx<'_>) -> WordGroup {
+    if !ctx.valid {
         return WordGroup {
             items: Vec::new(),
             total: 0,
-            offset,
-            limit,
+            offset: ctx.offset,
+            limit: ctx.limit,
         };
     }
     let mut matched = Vec::new();
     for entry in entries {
-        if entry.mask & !mask != 0 {
+        let form = entry.form(slot);
+        if form.mask & !ctx.mask != 0 {
             continue;
         }
-        if !fits_counts(&entry.counts, remaining) {
+        if !form
+            .counts
+            .iter()
+            .zip(ctx.remaining.iter())
+            .all(|(n, left)| n <= left)
+        {
             continue;
         }
-        if !query.is_empty() && !entry.word.contains(query) {
+        if !ctx.query.is_empty()
+            && !form.word.contains(ctx.query)
+            && !entry.lemma.contains(ctx.query)
+        {
             continue;
         }
-        matched.push(entry.word.clone());
+        matched.push(Chip {
+            text: form.word.clone(),
+            lemma: entry.lemma.clone(),
+        });
     }
     let total = matched.len();
-    let items = matched.into_iter().skip(offset).take(limit).collect();
+    let items = matched
+        .into_iter()
+        .skip(ctx.offset)
+        .take(ctx.limit)
+        .collect();
     WordGroup {
         items,
         total,
-        offset,
-        limit,
+        offset: ctx.offset,
+        limit: ctx.limit,
     }
-}
-
-fn fits_counts(need: &[u8], remaining: &[u8]) -> bool {
-    need.iter().zip(remaining.iter()).all(|(n, left)| n <= left)
 }
 
 fn mask_of(counts: &[u8]) -> u64 {

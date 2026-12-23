@@ -17,14 +17,14 @@ Compose EN or RU sentences strictly from the letters of your name. A Rust engine
 * `api/*.rs` are Vercel Functions on the native Rust runtime (`vercel_runtime` 2.x, Fluid compute). Each handler is a `[[bin]]` in `Cargo.toml`.
 * `data/en.bin` and `data/ru.bin` are compact `NGRM` assets embedded with `include_bytes!` and parsed once into a `OnceLock`.
 * `web/` is a Vite + React + TypeScript UI that builds to `dist/`.
-* `POST /api/morph` asks Gemini Flash for inflections, then Rust drops every candidate that needs even one unavailable letter.
+* `POST /api/morph` asks Gemini Flash only for the next grammatical slot, then Rust inflects glossary lemmas and drops any form that needs an unavailable letter.
 
 ### Endpoints
 
 * `GET /api/health` returns `ok`, glossary counts, and `morphConfigured`.
 * `POST /api/words` accepts `{ name, lang, usedText, query, offset, limit }` and returns remaining tiles, grouped chips, totals, `elapsedUs`, and `dictionarySize`.
 * `POST /api/validate` checks `{ name, lang, text }` and reports excess letters.
-* `POST /api/morph` accepts language, sentence, focus word, and exact remaining counts.
+* `POST /api/morph` and `POST /api/morph-target` accept `{ lang, sentence }` and return a tiny grammatical target for the next noun, verb, and adjective.
 
 Chip payloads are paginated. Default page size is 48 per group. Search and load more keep responses small.
 
@@ -32,15 +32,15 @@ Chip payloads are paginated. Default page size is 48 per group. Search and load 
 
 English uses Open English WordNet 2026 (CC BY 4.0), curated with the MIT FrequencyWords list:
 
-* nouns: 16069
-* verbs: 5633
-* adjectives: 6829
+* nouns: 15967
+* verbs: 4834
+* adjectives: 6740
 
 Russian uses OpenRussian (CC BY-SA 4.0), curated with the MIT FrequencyWords list:
 
-* nouns: 19374
-* verbs: 15036
-* adjectives: 8562
+* nouns: 7203
+* verbs: 3654
+* adjectives: 1942
 
 Full attribution is in `NOTICE.md`. Rebuild with `python3 scripts/build_dicts.py`.
 

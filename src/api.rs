@@ -1,13 +1,14 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::cache::{cache_get, cache_key, cache_put};
 use crate::dict::glossary_counts;
-use crate::gemini::suggest_forms;
+use crate::gemini::suggest_target;
+use crate::heuristic::heuristic_target;
 use crate::lang::Lang;
 use crate::lookup::{WordsQuery, default_limit, find_words};
-use crate::morph::{
-    MorphRequest, MorphResult, RemainIn, filter_candidates, morph_configured, morph_model,
-};
+use crate::morph::{MorphRequest, MorphResult, RemainIn, morph_configured, morph_model};
+use crate::target::MorphTarget;
 use crate::validate::validate_text;
 
 const MAX_NAME: usize = 80;
@@ -26,6 +27,8 @@ pub struct WordsBody {
     pub offset: usize,
     #[serde(default)]
     pub limit: Option<usize>,
+    #[serde(default)]
+    pub target: Option<MorphTarget>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -57,6 +60,7 @@ pub fn words_payload(body: WordsBody) -> Result<Value, String> {
         query: &body.query,
         offset: body.offset,
         limit: body.limit.unwrap_or_else(default_limit),
+        target: body.target,
     });
     serde_json::to_value(result).map_err(|err| err.to_string())
 }
@@ -71,26 +75,32 @@ pub fn validate_payload(body: ValidateBody) -> Result<Value, String> {
 pub async fn morph_payload(body: MorphRequest) -> Result<Value, String> {
     let lang = Lang::parse(&body.lang).ok_or_else(|| "unsupported language".to_string())?;
     reject_len(&body.sentence, MAX_TEXT)?;
-    reject_len(&body.word, 32)?;
-    if body.remaining.len() > 40 {
-        return Err("too many remaining letters".to_string());
-    }
+    let fallback = heuristic_target(lang, &body.sentence);
     if !morph_configured() {
         return Ok(json!(MorphResult {
             configured: false,
-            suggestions: Vec::new(),
-            dropped: 0,
+            cached: false,
+            target: fallback,
             model: morph_model(),
         }));
     }
-    let raw = suggest_forms(lang, &body.sentence, &body.word, &body.remaining)
+    let key = cache_key(lang, &body.sentence);
+    if let Some(target) = cache_get(&key) {
+        return Ok(json!(MorphResult {
+            configured: true,
+            cached: true,
+            target,
+            model: morph_model(),
+        }));
+    }
+    let target = suggest_target(lang, &body.sentence)
         .await
-        .unwrap_or_default();
-    let (suggestions, dropped) = filter_candidates(lang, &body.remaining, &raw);
+        .unwrap_or(fallback);
+    cache_put(key, target.clone());
     Ok(json!(MorphResult {
         configured: true,
-        suggestions,
-        dropped,
+        cached: false,
+        target,
         model: morph_model(),
     }))
 }

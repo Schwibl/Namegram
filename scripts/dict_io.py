@@ -53,18 +53,26 @@ def letter_stats(word, alphabet):
 def pack_dict(lang, alphabet, groups):
     buf = io.BytesIO()
     buf.write(b"NGRM")
-    buf.write(struct.pack("<BBH", 1, lang, len(alphabet)))
+    buf.write(struct.pack("<BBH", 2, lang, len(alphabet)))
     buf.write(alphabet.encode("utf-8"))
     for words in groups:
         buf.write(struct.pack("<I", len(words)))
-        for word, rank in words:
-            raw = word.encode("utf-8")
-            mask, counts = letter_stats(word, alphabet)
+        for item in words:
+            lemma, rank, gender, forms = item
+            raw = lemma.encode("utf-8")
             buf.write(struct.pack("<B", len(raw)))
             buf.write(raw)
-            buf.write(struct.pack("<Q", mask))
-            buf.write(bytes(counts))
-            buf.write(struct.pack("<H", min(rank, 65535)))
+            buf.write(struct.pack("<HB", min(rank, 65535), gender))
+            packed = [
+                (slot, form)
+                for slot, form in sorted(forms.items())
+                if form and all(ch in alphabet for ch in form)
+            ]
+            buf.write(struct.pack("<B", len(packed)))
+            for slot, form in packed:
+                form_raw = form.encode("utf-8")
+                buf.write(struct.pack("<BB", slot, len(form_raw)))
+                buf.write(form_raw)
     return buf.getvalue()
 
 

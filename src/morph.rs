@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::budget::Budget;
 use crate::lang::Lang;
 use crate::normalize::{has_letters, normalize_text};
+use crate::target::MorphTarget;
 
 const MAX_CANDIDATES: usize = 24;
 const MAX_WORD_CHARS: usize = 32;
@@ -12,34 +13,21 @@ const MAX_WORD_CHARS: usize = 32;
 pub struct MorphRequest {
     pub lang: String,
     pub sentence: String,
-    pub word: String,
-    pub remaining: Vec<RemainIn>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-pub struct RemainIn {
-    pub letter: String,
-    pub left: u8,
 }
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MorphResult {
     pub configured: bool,
-    pub suggestions: Vec<String>,
-    pub dropped: usize,
+    pub cached: bool,
+    pub target: MorphTarget,
     pub model: String,
 }
 
-pub fn remaining_map(budget: &Budget) -> Vec<(char, u8)> {
-    budget
-        .order
-        .iter()
-        .filter_map(|ch| {
-            let index = budget.lang.index(*ch)?;
-            Some((*ch, budget.totals[index].saturating_sub(budget.used[index])))
-        })
-        .collect()
+#[derive(Clone, Debug, Deserialize)]
+pub struct RemainIn {
+    pub letter: String,
+    pub left: u8,
 }
 
 pub fn budget_from_remaining(lang: Lang, remaining: &[RemainIn]) -> Budget {

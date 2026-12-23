@@ -6,11 +6,18 @@ const EN_BIN: &[u8] = include_bytes!("../data/en.bin");
 const RU_BIN: &[u8] = include_bytes!("../data/ru.bin");
 
 #[derive(Clone, Debug)]
-pub struct Entry {
+pub struct Form {
     pub word: String,
     pub mask: u64,
     pub counts: Vec<u8>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Entry {
+    pub lemma: String,
     pub rank: u16,
+    pub gender: u8,
+    pub forms: Vec<(u8, Form)>,
 }
 
 #[derive(Clone, Debug)]
@@ -59,7 +66,7 @@ fn parse_dict(bytes: &[u8], expected: Lang) -> Dictionary {
     let version = bytes[4];
     let lang_id = bytes[5];
     let alpha_len = u16::from_le_bytes([bytes[6], bytes[7]]) as usize;
-    assert_eq!(version, 1);
+    assert_eq!(version, 2);
     let lang = if lang_id == 0 { Lang::En } else { Lang::Ru };
     assert_eq!(lang, expected);
     let mut offset = 8;
@@ -69,10 +76,9 @@ fn parse_dict(bytes: &[u8], expected: Lang) -> Dictionary {
         .chars()
         .collect();
     offset += alpha_bytes;
-    assert_eq!(alphabet.len(), alpha_len);
-    let nouns = read_group(bytes, &mut offset, alpha_len);
-    let verbs = read_group(bytes, &mut offset, alpha_len);
-    let adjectives = read_group(bytes, &mut offset, alpha_len);
+    let nouns = read_group(bytes, &mut offset, lang, alpha_len);
+    let verbs = read_group(bytes, &mut offset, lang, alpha_len);
+    let adjectives = read_group(bytes, &mut offset, lang, alpha_len);
     Dictionary {
         lang,
         alphabet,
@@ -89,29 +95,63 @@ fn lang_char_width(lang: Lang) -> usize {
     }
 }
 
-fn read_group(bytes: &[u8], offset: &mut usize, alpha_len: usize) -> Vec<Entry> {
+fn read_group(bytes: &[u8], offset: &mut usize, lang: Lang, alpha_len: usize) -> Vec<Entry> {
     let count = u32::from_le_bytes(bytes[*offset..*offset + 4].try_into().unwrap()) as usize;
     *offset += 4;
     let mut entries = Vec::with_capacity(count);
     for _ in 0..count {
         let len = bytes[*offset] as usize;
         *offset += 1;
-        let word = std::str::from_utf8(&bytes[*offset..*offset + len])
-            .expect("word")
+        let lemma = std::str::from_utf8(&bytes[*offset..*offset + len])
+            .expect("lemma")
             .to_string();
         *offset += len;
-        let mask = u64::from_le_bytes(bytes[*offset..*offset + 8].try_into().unwrap());
-        *offset += 8;
-        let counts = bytes[*offset..*offset + alpha_len].to_vec();
-        *offset += alpha_len;
         let rank = u16::from_le_bytes(bytes[*offset..*offset + 2].try_into().unwrap());
         *offset += 2;
+        let gender = bytes[*offset];
+        *offset += 1;
+        let form_count = bytes[*offset] as usize;
+        *offset += 1;
+        let mut forms = Vec::with_capacity(form_count);
+        for _ in 0..form_count {
+            let slot = bytes[*offset];
+            let flen = bytes[*offset + 1] as usize;
+            *offset += 2;
+            let word = std::str::from_utf8(&bytes[*offset..*offset + flen])
+                .expect("form")
+                .to_string();
+            *offset += flen;
+            forms.push((slot, make_form(lang, alpha_len, word)));
+        }
         entries.push(Entry {
-            word,
-            mask,
-            counts,
+            lemma,
             rank,
+            gender,
+            forms,
         });
     }
     entries
+}
+
+fn make_form(lang: Lang, alpha_len: usize, word: String) -> Form {
+    let mut counts = vec![0u8; alpha_len];
+    let mut mask = 0u64;
+    for ch in word.chars() {
+        if let Some(index) = lang.index(ch) {
+            counts[index] = counts[index].saturating_add(1);
+            mask |= 1 << index;
+        }
+    }
+    Form { word, mask, counts }
+}
+
+impl Entry {
+    pub fn form(&self, slot: u8) -> &Form {
+        self.forms
+            .iter()
+            .find(|(item, _)| *item == slot)
+            .map(|(_, form)| form)
+            .or_else(|| self.forms.first().map(|(_, form)| form))
+            .expect("lemma form")
+    }
 }

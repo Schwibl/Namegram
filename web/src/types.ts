@@ -6,11 +6,30 @@ export type LetterTile = {
   left: number;
 };
 
+export type Chip = {
+  text: string;
+  lemma: string;
+};
+
 export type WordGroup = {
-  items: string[];
+  items: Chip[];
   total: number;
   offset: number;
   limit: number;
+};
+
+export type SlotTarget = {
+  number?: string;
+  case?: string;
+  gender?: string;
+  tense?: string;
+  person?: string;
+};
+
+export type MorphTarget = {
+  noun: SlotTarget;
+  verb: SlotTarget;
+  adj: SlotTarget;
 };
 
 export type WordsResponse = {
@@ -32,12 +51,13 @@ export type WordsResponse = {
   dictionarySize: number;
   yoFolded: boolean;
   valid: boolean;
+  target: MorphTarget;
 };
 
 export type MorphResponse = {
   configured: boolean;
-  suggestions: string[];
-  dropped: number;
+  cached: boolean;
+  target: MorphTarget;
   model: string;
 };
 

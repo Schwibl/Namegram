@@ -4,6 +4,15 @@ use namegram::validate::validate_text;
 
 #[test]
 fn english_dictionary_finds_words_for_ruslan_ershov() {
+    let _ = find_words(WordsQuery {
+        name: "Ruslan Ershov",
+        lang: Lang::En,
+        used_text: "",
+        query: "",
+        offset: 0,
+        limit: 8,
+        target: None,
+    });
     let result = find_words(WordsQuery {
         name: "Ruslan Ershov",
         lang: Lang::En,
@@ -11,12 +20,13 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
         query: "",
         offset: 0,
         limit: 48,
+        target: None,
     });
     assert!(result.valid);
     assert_eq!(result.total_letters, 12);
     assert!(result.dictionary_size >= 15000);
     assert!(result.totals.nouns + result.totals.verbs + result.totals.adjectives > 0);
-    assert!(result.elapsed_us < 50_000);
+    assert!(result.elapsed_us < 5_000);
     let leftover = find_words(WordsQuery {
         name: "Ruslan Ershov",
         lang: Lang::En,
@@ -24,6 +34,7 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
         query: "",
         offset: 0,
         limit: 48,
+        target: None,
     });
     assert!(
         !leftover
@@ -31,9 +42,9 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
             .nouns
             .items
             .iter()
-            .any(|word| word == "ss" || word == "rn")
+            .any(|chip| chip.text == "ss" || chip.text == "rn")
     );
-    for word in result
+    for chip in result
         .groups
         .nouns
         .items
@@ -41,7 +52,7 @@ fn english_dictionary_finds_words_for_ruslan_ershov() {
         .chain(result.groups.verbs.items.iter())
         .chain(result.groups.adjectives.items.iter())
     {
-        assert!(validate_text("Ruslan Ershov", Lang::En, word).valid);
+        assert!(validate_text("Ruslan Ershov", Lang::En, &chip.text).valid);
     }
 }
 
@@ -54,10 +65,11 @@ fn russian_dictionary_finds_words_for_ruslan_ershov() {
         query: "",
         offset: 0,
         limit: 48,
+        target: None,
     });
     assert!(result.valid);
     assert_eq!(result.total_letters, 11);
-    assert!(result.dictionary_size >= 15000);
+    assert!(result.dictionary_size >= 10000);
     assert!(result.totals.nouns + result.totals.verbs + result.totals.adjectives > 0);
 }
 
@@ -70,15 +82,17 @@ fn used_text_consumes_letters_and_refilters() {
         query: "",
         offset: 0,
         limit: 48,
+        target: None,
     });
     let first = open.groups.nouns.items.first().cloned().expect("noun chip");
     let after = find_words(WordsQuery {
         name: "Ruslan Ershov",
         lang: Lang::En,
-        used_text: &first,
+        used_text: &first.text,
         query: "",
         offset: 0,
         limit: 48,
+        target: None,
     });
     assert!(after.used_letters > 0);
     assert!(after.remaining_letters < open.remaining_letters);

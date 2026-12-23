@@ -3,6 +3,7 @@ import re
 import zipfile
 
 from dict_io import DATA, EN_ALPHA, SOURCES, fetch, load_freq, pack_dict, sort_words
+from en_forms import en_paradigm, invert_exc
 from skip_words import skip_en
 
 
@@ -37,24 +38,23 @@ def build_en(cache):
         with zipfile.ZipFile(zip_path) as zf:
             zf.extractall(cache)
     freq = load_freq(fetch("en_freq", SOURCES["en_freq"], os.path.join(cache, "en_50k.txt")))
+    noun_exc = invert_exc(wordnet_exceptions(os.path.join(extract, "noun.exc")))
+    verb_exc = invert_exc(wordnet_exceptions(os.path.join(extract, "verb.exc")))
+    adj_exc = invert_exc(wordnet_exceptions(os.path.join(extract, "adj.exc")))
     groups = []
-    for pos, exc_name in (("noun", "noun.exc"), ("verb", "verb.exc"), ("adj", "adj.exc")):
-        lemmas = set()
+    for pos in ("noun", "verb", "adj"):
+        chosen = []
+        seen = set()
         for raw in wordnet_lemmas(os.path.join(extract, f"index.{pos}")):
             if raw[:1].isupper():
                 continue
-            word = raw.lower()
-            if en_ok(word) and not skip_en(word):
-                lemmas.add(word)
-        chosen = {}
-        for lemma in lemmas:
-            if lemma in freq:
-                chosen[lemma] = freq[lemma]
-        exceptions = wordnet_exceptions(os.path.join(extract, exc_name))
-        for form, lemma in exceptions.items():
-            if en_ok(form) and lemma in lemmas and form in freq and not skip_en(form):
-                chosen[form] = freq[form]
-        groups.append(sort_words(list(chosen.items())))
+            lemma = raw.lower()
+            if not en_ok(lemma) or skip_en(lemma) or lemma not in freq or lemma in seen:
+                continue
+            seen.add(lemma)
+            forms = en_paradigm(pos, lemma, noun_exc, verb_exc, adj_exc)
+            chosen.append((lemma, freq[lemma], 0, forms))
+        groups.append(sort_words(chosen))
     blob = pack_dict(0, EN_ALPHA, groups)
     out = os.path.join(DATA, "en.bin")
     with open(out, "wb") as handle:
