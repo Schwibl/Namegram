@@ -87,7 +87,7 @@ export function hitmarker(x: number, y: number, size: number): void {
   mark.style.width = `${size}px`;
   mark.style.height = `${size}px`;
   mark.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v6M12 16v6M2 12h6M16 12h6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   mount(mark, 420);
 }
 

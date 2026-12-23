@@ -56,12 +56,19 @@ function wave1(tray: DOMRect | null): void {
   const mobile = isMobile();
   const w = window.innerWidth;
   const h = window.innerHeight;
-  sticker(LAUGH, w / 2, h * 0.22, mobile ? 210 : 300, false, 1800, 0, 40);
+  sticker(LAUGH, w / 2, mobile ? 78 : 96, mobile ? 210 : 300, false, 1800, 0, 24);
   shakeScreen(true);
   flashOverlay(900);
   pulseStrobe(1200);
-  for (let i = 0; i < 5; i += 1) hitmarker(rand(70, w - 70), rand(70, h - 70), rand(80, 120));
-  spawnCallout(finaleCallout(1), w / 2, h * 0.38, 1700, true);
+  const marks = [
+    [w * 0.12, h * 0.18],
+    [w * 0.88, h * 0.18],
+    [w * 0.14, h * 0.82],
+    [w * 0.86, h * 0.82],
+    [w * 0.5, h * 0.12],
+  ];
+  marks.forEach(([mx, my], index) => hitmarker(mx, my, index === 4 ? 96 : 78));
+  spawnCallout(finaleCallout(1), w / 2, mobile ? h * 0.2 : h * 0.16, 1700, true);
   spawnConfetti(tray, 180);
 }
 

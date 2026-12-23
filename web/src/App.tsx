@@ -135,6 +135,7 @@ export function App() {
   function playAgain() {
     resetPlay();
     window.setTimeout(() => takeSentenceFocus(), 0);
+    window.requestAnimationFrame(() => takeSentenceFocus());
   }
 
   function keepEditing() {

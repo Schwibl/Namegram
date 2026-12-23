@@ -30,8 +30,8 @@
 }
 
 .hitmarker {
-  color: #f6f3ea;
-  filter: drop-shadow(0 0 8px #ff3b53);
+  color: #ff3b53;
+  filter: drop-shadow(0 0 10px #ffd22b) drop-shadow(0 0 8px #ff3b53);
   animation: hitFlash 420ms ease-out forwards;
 }
 
